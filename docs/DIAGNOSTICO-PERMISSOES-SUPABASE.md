@@ -32,9 +32,7 @@ O resultado também indicou `rls_forced = false` para essas tabelas. Isso não d
 - `jornatec_assign_user_role(uuid, smallint, text)` só pode ser executada pelo Criador, aceita níveis de 1 a 5, impede atribuir nível 0 a outra conta e impede alterar a conta registrada como Criador.
 - A função registra mudanças em `jornatec_role_audit`.
 
-Os nomes funcionais abaixo são inferidos da hierarquia/documentação do projeto e devem ser confirmados com a configuração real dos cargos: 0 Criador, 2 Direção, 3 Coordenação, 4 Publicador. Os níveis 1 e 5 também são aceitos pela função de atribuição, mas suas permissões não foram completamente determinadas nesta consulta.
-
-## Permissões efetivas encontradas nas funções
+## Permissões efetivas encontradas
 
 | Função | Regra observada |
 |---|---|
@@ -44,23 +42,26 @@ Os nomes funcionais abaixo são inferidos da hierarquia/documentação do projet
 | `jornatec_can_delete_editorial_content()` | Criador ou nível 4 |
 | `jornatec_save_editorial_version(uuid, jsonb)` | níveis 0/3 ou autor do item |
 | `jornatec_move_editorial_to_trash(uuid)` | Criador; ou nível 4 apenas para item próprio |
-| `jornatec_restore_editorial_from_trash(uuid)` | níveis 0 e 4; o nível 4 não é limitado ao item originalmente enviado por ele |
+| `jornatec_restore_editorial_from_trash(uuid)` | níveis 0 e 4; nível 4 pode restaurar qualquer item elegível, independentemente de quem o enviou à lixeira |
 
-## Fluxo editorial observado
+## Fluxo editorial observado antes da correção
 
 - Enviar rascunho para revisão: Criador ou autor nível 4.
 - Aprovar/rejeitar: Criador ou nível 3, somente quando o item está em revisão.
-- Agendar/publicar: somente após aprovação, para níveis 0, 3 e 4.
+- Agendar/publicar: itens aprovados; a função de transição aceitava níveis 0, 3 e 4, embora `jornatec_can_publish()` também reconhecesse nível 2.
 - Arquivar publicação: níveis 0 e 4.
 - A transição de estado grava auditoria em `jornatec_admin_audit`.
 
-## Pontos que precisam de decisão antes de alterar o banco
+## Decisões confirmadas pelo responsável do projeto
 
-1. **Direção (nível 2):** `jornatec_can_publish()` retorna verdadeiro para nível 2, mas `jornatec_transition_editorial_item()` não permite que nível 2 agende ou publique. É necessário decidir se isso é intencional ou se a regra do fluxo deve incluir nível 2.
-2. **Restauração da lixeira:** a função permite que qualquer usuário nível 4 restaure qualquer registro elegível da lixeira. Confirmar se isso é desejado ou se deve ficar restrito ao autor do item.
-3. **Níveis 1 e 5:** são atribuíveis, mas suas permissões completas não foram inferidas apenas pelas funções examinadas.
-4. **Políticas RLS:** há políticas repetidas em algumas tabelas e políticas com papel `public`; revisar o efeito combinado antes de qualquer limpeza. Políticas permissivas podem ser combinadas por OR.
-5. **Perfis:** as políticas observadas permitem que cada usuário leia, insira e atualize o próprio registro em `profiles`. Não foi observada política de leitura geral de perfis nessa listagem.
+1. **Direção (nível 2) pode agendar e publicar:** SIM, desde que o item esteja aprovado.
+2. **Publicador (nível 4) pode restaurar itens enviados à lixeira por outros usuários:** SIM. A regra atual já permite isso; não requer alteração na função de restauração.
+
+## Correção preparada
+
+Foi criada a migração `sql/migrations/2026-12-05-v64-allow-direction-publish.sql`. Ela substitui a função `jornatec_transition_editorial_item(uuid, text, text, timestamptz)` mantendo o fluxo, validações de agendamento e auditoria existentes, e acrescentando o nível 2 à autorização para agendar/publicar conteúdo aprovado.
+
+A migração está apenas versionada no repositório. **Ainda não foi executada no Supabase.** Antes de aplicar, confirmar a assinatura atual da função no banco e manter backup.
 
 ## Decisão técnica para a V64.0
 
@@ -71,6 +72,8 @@ Não executar migrações históricas em lote. Qualquer correção futura deve s
 ## Estado
 
 - Diagnóstico coletado: tabelas/RLS, funções, políticas e definições das funções centrais.
+- Decisões de negócio: confirmadas para níveis 2 e 4.
+- Migração de publicação pela Direção: preparada, não aplicada.
 - Alterações no banco: nenhuma.
 - Build/teste da aplicação: ainda não executado nesta etapa.
 - Branch de trabalho: `v64-foundation`.
