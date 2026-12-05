@@ -1,0 +1,33 @@
+JORNALTEC V63.0 — CORREÇÃO DA BARRA DE EXCLUSÃO DE AVISOS E ENQUETES
+
+Esta versão corrige um defeito no JavaScript da confirmação de exclusão.
+Na V62.9, a janela de confirmação era aberta, mas o fechamento dela não
+resolvia a promessa aguardada pelo botão. Por isso, o botão podia ficar em
+“Excluindo…” e a chamada ao Supabase nem chegava a acontecer.
+
+INSTALAÇÃO
+1. Faça uma cópia de segurança da versão atual do JornalTec.
+2. Substitua o index.html atual pelo index.html deste pacote.
+3. Publique/atualize o site e faça uma recarga completa (Ctrl+F5 no computador).
+4. Entre com a conta Criador, abra Administração > Eventos e enquetes.
+5. Teste primeiro com um aviso/enquete de teste.
+
+SQL
+A V63.0 não altera o banco nem adiciona uma nova migração. Ela utiliza a função
+jornatec_delete_event(uuid) já instalada pela migração V62.9. Não execute
+novamente a migração SQL apenas por causa desta atualização da interface.
+
+O QUE FOI CORRIGIDO
+- A confirmação agora retorna verdadeiro ao clicar em “Confirmar”.
+- “Cancelar” e Esc retornam falso e não chamam o Supabase.
+- O botão mostra “Aguardando confirmação…” antes da resposta e “Excluindo…”
+  somente depois da confirmação.
+- O botão volta ao estado normal quando a operação é cancelada ou falha.
+- Erros inesperados no manipulador do botão também são capturados.
+- A atualização continua limitada às telas relacionadas aos eventos.
+
+VALIDAÇÃO REALIZADA NESTA ENTREGA
+- Os 9 blocos JavaScript inline passaram pela verificação sintática do Node.js.
+- O pacote foi montado com o index.html corrigido e a migração SQL V62.9 original.
+- A exclusão contra o Supabase real não foi testada neste ambiente; deve ser
+  confirmada no seu JornalTec após publicar o index.html.
