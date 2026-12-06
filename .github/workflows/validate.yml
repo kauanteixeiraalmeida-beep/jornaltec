@@ -1,0 +1,51 @@
+name: Validar JornalTec V64
+
+on:
+  push:
+    branches:
+      - v64-foundation
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Carregar configuração pública do Supabase
+        run: cp .env.example .env.local
+
+      - name: Verificar JavaScript embutido
+        run: npm run check:syntax
+
+      - name: Gerar build de produção
+        run: npm run build
+
+      - name: Verificar configuração no HTML gerado
+        run: |
+          test -f dist/index.html
+          ! grep -q '%VITE_SUPABASE_URL%' dist/index.html
+          ! grep -q '%VITE_SUPABASE_ANON_KEY%' dist/index.html
+          grep -q 'qzvkycvtdfaodswcauzr.supabase.co' dist/index.html
+
+      - name: Guardar artefato de produção
+        uses: actions/upload-artifact@v4
+        with:
+          name: jornaltec-v64-dist
+          path: dist/
+          if-no-files-found: error
