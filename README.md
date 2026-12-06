@@ -41,3 +41,7 @@ Não coloque `service_role` no frontend ou neste repositório. O arquivo `.env.e
 A V64.0 ainda não está completa. Esta etapa é uma base executável e auditável, não uma declaração de que todos os módulos planejados já foram implementados. Consulte `docs/AUDITORIA-INICIAL-V64.md`.
 
 > Nota desta etapa: a validação sintática dos scripts inline passou. A instalação de dependências não terminou neste ambiente; por isso, o build Vite ainda precisa ser executado após `npm install` em uma máquina com acesso ao registro npm.
+
+## Auditoria do projeto Supabase oficial
+
+O projeto oficial confirmado é `jornal claude` (`qzvkycvtdfaodswcauzr`). A auditoria e a primeira correção aplicada estão documentadas em [docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md](docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md). A migração corrigiu a validação do cargo Leitores (nível 5) e restringiu a execução anônima de funções privilegiadas. A V64 continua em desenvolvimento e ainda não deve ser considerada pronta para produção.
