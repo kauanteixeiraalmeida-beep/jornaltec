@@ -1,59 +1,60 @@
-# JornalTec V64.0
+# JornalTec — atualização V64
 
-A V64 está em reconstrução na branch `v64-foundation`. A aplicação legada V63 foi preservada como base funcional enquanto os módulos são migrados. A branch `main` não foi alterada.
+A V64 é uma **atualização incremental do JornalTec existente**. O objetivo é preservar a aplicação que já funciona, corrigir pontos específicos e melhorar a integração com o Supabase, sem reconstruir o produto do zero.
 
-## Projeto Supabase conectado
+A versão publicada continua preservada na branch `main`. O trabalho de atualização acontece isoladamente na branch `v64-foundation`, para que nenhuma mudança incompleta substitua o aplicativo em uso.
+
+## Supabase oficial
 
 - Projeto: `jornal claude`
 - Project ref: `qzvkycvtdfaodswcauzr`
 - Região: `us-east-2`
 - URL: `https://qzvkycvtdfaodswcauzr.supabase.co`
 
-A configuração do navegador e dos serviços modulares usa as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. O arquivo `.env.example` já contém a URL e a chave pública anon do projeto oficial. Essa chave é destinada ao cliente; as permissões continuam sendo aplicadas pelo Auth e pelas políticas RLS.
+A aplicação legada e os serviços modulares usam a mesma configuração pública do Supabase, por meio de `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. O arquivo `.env.example` contém a URL e a chave pública anon do projeto oficial. A chave anon é destinada ao cliente e continua sujeita ao Auth e às políticas RLS.
 
-**Nunca use a chave `service_role` no frontend.**
+**Nunca coloque a chave `service_role` no navegador ou no repositório.**
 
-## Executar localmente
+## Executar no computador
 
 Requisitos: Node.js 20 ou superior e npm.
 
 ```bash
+git checkout v64-foundation
+git pull origin v64-foundation
 cp .env.example .env.local
 npm install
 npm run check:syntax
 npm run dev
 ```
 
-O Vite exibirá o endereço local, normalmente `http://localhost:5173`.
-
-Para gerar a versão de produção:
+Para gerar e visualizar a versão de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-O arquivo `.env.local` é ignorado pelo Git. Não o envie ao repositório.
+O Vite usa a base `/jornaltec/` para manter os caminhos corretos quando o app for publicado no GitHub Pages. O arquivo `.env.local` é ignorado pelo Git.
 
-## Estrutura
+## O que está sendo atualizado
 
-- `index.html`: aplicação V63 preservada, agora com configuração Supabase injetada pelo Vite.
-- `src/core/`: configuração e contratos básicos compartilhados.
-- `src/services/supabase/`: cliente modular e operações de autenticação.
-- `sql/migrations/`: migrações aplicadas e versionadas para V64.
-- `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`: auditoria do projeto oficial.
-- `docs/STATUS-IMPLEMENTACAO-V64.md`: estado real do trabalho.
+- Preservação do aplicativo legado como base funcional.
+- Centralização da configuração do Supabase.
+- Correções incrementais de autenticação, dados, permissões e persistência.
+- Verificações automáticas de sintaxe e build antes de publicar.
+- Evolução gradual dos módulos, sem remover recursos existentes por suposição.
 
-## Estado atual
+## Estado real
 
-A conexão do código com o projeto Supabase oficial está configurada e os nomes das dez RPCs utilizadas foram conferidos no banco. Cinco migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
+A conexão do código com o projeto Supabase oficial está configurada e os nomes das RPCs usadas pelo app foram conferidos no banco. Cinco migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
 
-A V64 ainda não é uma versão final de produção. A migração de todos os módulos para a arquitetura modular, os testes ponta a ponta pelo navegador e a validação do build ainda precisam ser concluídos. Consulte o relatório de auditoria antes de executar novas alterações no banco.
+A validação automática de sintaxe e build está sendo preparada na branch `v64-foundation`. Ainda não há confirmação de teste ponta a ponta no navegador nem de publicação da V64 no endereço público. A branch `main` permanece intocada até a validação e aprovação da atualização.
 
-## Segurança
+## Segurança e preservação
 
-- Não coloque chaves administrativas no cliente.
-- Não desative RLS para contornar erros.
-- Toda nova tabela deve ter políticas RLS coerentes com os cargos.
-- Toda alteração de banco deve ser versionada em `sql/migrations/` e verificada no projeto oficial.
-- A branch `main` e a versão legada devem permanecer preservadas até a aprovação da nova versão.
+- Não desativar RLS para contornar erros.
+- Não expor chaves administrativas.
+- Não executar arquivos SQL históricos em lote.
+- Inspecionar políticas e funções antes de qualquer alteração no banco.
+- Preservar dados, funcionalidades e a versão publicada durante a atualização.
