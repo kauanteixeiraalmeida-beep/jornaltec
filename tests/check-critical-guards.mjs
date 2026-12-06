@@ -78,14 +78,15 @@ assert.match(adminActions, /update\(\{title:title\.trim\(\),section:section\.tri
 console.log("OK: gerenciamento administrativo de publicações verificado.");
 
 const adminUsersStart = html.indexOf("async function loadAdminUsers(host){");
-const adminUsersEnd = html.indexOf("\\nasync function saveAdminUserRole", adminUsersStart);
+const adminUsersEnd = html.indexOf("\nasync function saveAdminUserRole", adminUsersStart);
 assert.notEqual(adminUsersStart, -1, "Gerenciamento de usuários não encontrado.");
+assert.notEqual(adminUsersEnd, -1, "Fim do gerenciamento de usuários não encontrado.");
 const adminUsers = html.slice(adminUsersStart, adminUsersEnd);
-assert.match(adminUsers, /5:'Leitores'/, "A tela administrativa deve reconhecer o nível 5 como Leitores.");
-assert.match(adminUsers, /n<=5/, "A validação visual deve aceitar os níveis de 0 a 5.");
-assert.match(adminUsers, /options=\\[1,2,3,4,5\\]/, "O seletor deve permitir atribuir o nível 5.");
+assert.ok(adminUsers.includes("5:'Leitores'"), "A tela administrativa deve reconhecer o nível 5 como Leitores.");
+assert.ok(adminUsers.includes("n<=5"), "A validação visual deve aceitar os níveis de 0 a 5.");
+assert.ok(adminUsers.includes("options=[1,2,3,4,5]"), "O seletor deve permitir atribuir o nível 5.");
 const saveRole = functionBody(html, "async function saveAdminUserRole(button){");
-assert.match(saveRole, /\\[1,2,3,4,5\\]\\.includes\\(level\\)/, "A gravação deve aceitar os níveis de 1 a 5, sem permitir atribuir o nível reservado 0.");
-assert.match(html, /<th>5 Leitor<\\/th>/, "A matriz de permissões deve apresentar a coluna do nível 5.");
-assert.match(html, /<td>Publicar conteúdo<\\/td>/, "A matriz deve explicitar a permissão de publicação.");
+assert.ok(saveRole.includes("[1,2,3,4,5].includes(level)"), "A gravação deve aceitar os níveis de 1 a 5, sem permitir atribuir o nível reservado 0.");
+assert.ok(html.includes("<th>5 Leitor</th>"), "A matriz de permissões deve apresentar a coluna do nível 5.");
+assert.ok(html.includes("<td>Publicar conteúdo</td>"), "A matriz deve explicitar a permissão de publicação.");
 console.log("OK: nível de leitor e matriz de permissões administrativa verificados.");
