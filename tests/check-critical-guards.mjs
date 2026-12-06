@@ -33,3 +33,18 @@ assert.match(
 );
 
 console.log("OK: proteções de sessão e leitura pública verificadas.");
+
+const pollInsert = html.match(/\.from\(["']event_options["']\)\.insert\(([^;]+)\)/);
+assert.ok(pollInsert, "A criação de enquetes deve inserir suas opções.");
+assert.match(
+  pollInsert[1],
+  /map\(\(text,position\)=>\(\{event_id:ins\.data\.id,text,position\}\)\)/,
+  "Cada opção precisa salvar sua posição explícita."
+);
+const nestedPollQueries = [...html.matchAll(/\.from\(['"]events['"]\)\.select\([^;]*event_options[^;]*\)/g)].map(match => match[0]);
+assert.ok(nestedPollQueries.length >= 3, "As telas pública, interna e administrativa devem carregar as opções das enquetes.");
+for (const query of nestedPollQueries) {
+  assert.match(query, /\.order\(['"]position['"],\s*\{referencedTable:\s*['"]event_options['"]/);
+  assert.match(query, /\.order\(['"]id['"],\s*\{referencedTable:\s*['"]event_options['"]/);
+}
+console.log("OK: ordem de opções das enquetes verificada.");
