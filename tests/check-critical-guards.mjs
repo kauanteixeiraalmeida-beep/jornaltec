@@ -97,3 +97,9 @@ assert.ok(auditPage.includes("if(level===0)"), "O histórico de cargos deve resp
 assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A auditoria do Criador deve incluir alterações de cargos.");
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
 console.log("OK: integração dos históricos administrativos e de cargos verificada.");
+
+assert.ok(html.includes("['author_name','Autor'],['body','Comentário']"), "A tela de comentários deve usar as colunas reais author_name e body.");
+assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar as colunas reais name e owner_id.");
+assert.ok(html.includes("Comentários recebidos"), "A tela não deve prometer moderação que ainda não está implementada.");
+assert.ok(html.includes("Categorias cadastradas"), "A tela deve identificar corretamente a consulta de categorias.");
+console.log("OK: campos reais das telas de comentários e categorias verificados.");
