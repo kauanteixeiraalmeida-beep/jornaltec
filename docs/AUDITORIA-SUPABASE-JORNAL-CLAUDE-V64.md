@@ -62,3 +62,12 @@ A branch ainda contém uma base de transição: o `index.html` legado tem cerca 
 5. Implementar testes automatizados para autenticação, publicação, agenda, chat, anexos, enquetes, permissões e recuperação editorial.
 6. Executar `npm ci`, verificações e `npm run build`; registrar os resultados reais.
 7. Só então preparar PR/release; não fazer merge automático para `main` nem mudanças adicionais destrutivas no banco.
+
+
+## Atualização V64 — ordenação de enquetes (06/12/2026)
+
+- Antes da migração, o projeto tinha 1 evento, 0 opções de enquete e 0 votos; portanto, não havia votos existentes cuja associação pudesse ser alterada.
+- Aplicada a migração `v64_stable_poll_option_order`, que adiciona `event_options.position`, preenche posições de opções existentes e cria índice de apoio.
+- A RPC `cast_event_vote` agora localiza e atualiza opções pela mesma ordenação `position, id` usada nas telas.
+- O app grava a posição no momento de criar a enquete e ordena as opções nas visualizações pública, interna e administrativa.
+- A coluna mantém default 0 para compatibilidade transitória com clientes antigos; a versão atual grava posições explícitas.
