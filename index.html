@@ -4211,8 +4211,22 @@ async function jtaLoadQueue(host, statusFilter){
  }catch(e){host.innerHTML=jtaStatusCard('Fila editorial','Não foi possível carregar. Confira a migração SQL consolidada e as permissões RLS.')+`<article class="jta-card"><p style="color:#a33">${adminEscape(e.message||e)}</p></article>`;}
 }
 async function jtaLoadAudit(host){
- try{const rows=await jtaQueryTable('jornatec_admin_audit','*',200);host.innerHTML=jtaStatusCard('Auditoria de ações',`${rows.length} registro(s) · jornatec_admin_audit`,jtaRowsTable(rows,[['created_at','Data'],['actor_id','Responsável'],['action','Ação'],['entity_type','Tipo'],['entity_id','Registro'],['note','Observação']]));}
- catch(e){host.innerHTML=jtaStatusCard('Auditoria','A tabela ainda não está disponível. Execute a migração SQL consolidada.')+`<article class="jta-card"><p>${adminEscape(e.message||e)}</p></article>`;}
+ host.innerHTML='<article class="jta-card">Carregando registros de auditoria…</article>';
+ try{
+  const level=Number(await fetchAccessLevel());
+  const adminRows=await jtaQueryTable('jornatec_admin_audit','*',200);
+  let roleRows=[],roleWarning='';
+  if(level===0){
+   try{
+    const rawRoles=await jtaQueryTable('jornatec_role_audit','*',200);
+    roleRows=rawRoles.map(r=>({created_at:r.created_at,actor_id:r.actor_id,action:'Alteração de cargo',entity_type:'Usuário',entity_id:r.target_user_id,note:`${r.old_role_name||'Sem cargo'} (nível ${r.old_level??'—'}) → ${r.new_role_name||'Sem cargo'} (nível ${r.new_level??'—'})`}));
+   }catch(e){roleWarning='Não foi possível consultar o histórico de cargos: '+(e.message||String(e));}
+  }
+  const rows=[...adminRows,...roleRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  const note=level===0?'Inclui alterações de cargos registradas em jornatec_role_audit e ações administrativas em jornatec_admin_audit.': 'As alterações de cargos são visíveis apenas ao Criador. Esta visualização mostra os registros administrativos permitidos ao seu nível.';
+  const warning=roleWarning?`<p style="font-size:12px;color:#a33">${adminEscape(roleWarning)}</p>`:'';
+  host.innerHTML=jtaStatusCard('Auditoria de ações',`${rows.length} registro(s) · ${adminRows.length} ação(ões) administrativa(s) + ${roleRows.length} alteração(ões) de cargo`,jtaRowsTable(rows,[['created_at','Data'],['actor_id','Responsável'],['action','Ação'],['entity_type','Tipo'],['entity_id','Registro'],['note','Detalhes']]))+`<article class="jta-card"><p style="font-size:12px;color:#687b8d;margin:0">${adminEscape(note)}</p>${warning}</article>`;
+ }catch(e){host.innerHTML=jtaStatusCard('Auditoria','Não foi possível consultar os registros de auditoria.')+`<article class="jta-card"><p style="color:#a33">${adminEscape(e.message||e)}</p></article>`;}
 }
 async function jtaLoadTrash(host){
  try{const rows=await jtaQueryTable('jornatec_editorial_trash','*',200);host.innerHTML=jtaStatusCard('Lixeira editorial',`${rows.length} item(ns) · retenção de 30 dias`,rows.length?rows.map(r=>`<div style="border-top:1px solid #e4eaf0;padding:12px 0"><b>${adminEscape(r.snapshot?.title||r.original_queue_item_id||'Item removido')}</b><p style="font-size:12px">Excluído em ${new Date(r.deleted_at).toLocaleString('pt-BR')} · expira ${new Date(r.expires_at).toLocaleDateString('pt-BR')}</p>${!r.restored_at&&new Date(r.expires_at)>new Date()?`<button class="jta-btn jta-primary" data-jta-restore="${r.id}">Restaurar</button>`:'<span>Indisponível para restauração</span>'}</div>`).join(''):'<p>A lixeira está vazia.</p>');}
