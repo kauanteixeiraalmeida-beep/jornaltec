@@ -22,14 +22,15 @@
 
 ## Banco e segurança
 
-- Cinco migrações foram aplicadas no projeto oficial. Consulte `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
+- Seis migrações foram aplicadas no projeto oficial. Consulte `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
 - Nenhuma tabela, bucket ou registro existente foi apagado.
 - A validação do nível 5 (Leitores), as permissões de funções privilegiadas e a leitura pública de documentos foram corrigidas.
+- A tabela `event_options` recebeu a coluna `position`; a RPC `cast_event_vote` e as três telas que exibem enquetes usam a mesma ordenação. A migração foi aditiva e preservou os dados existentes. Na verificação anterior à migração havia 1 evento, 0 opções e 0 votos.
 - As policies duplicadas identificadas foram consolidadas sem alterar os limites funcionais pretendidos.
 - Permanecem tarefas de auditoria de RPCs autenticadas, desempenho RLS, índices de FKs e configuração de proteção contra senhas comprometidas.
 
 ## Validação pendente
 
-- Ainda é necessário executar `npm install`, `npm run check:syntax` e `npm run build` num ambiente com acesso ao registro npm.
+- O GitHub Actions executou `npm install`, `npm run check:syntax` e `npm run build` com sucesso nos commits de validação anteriores. A validação deve ser repetida após cada nova alteração.
 - Ainda não foi feito teste ponta a ponta pelo navegador com uma conta real.
 - Antes da publicação, testar login, recuperação de sessão, cadastro, cargos, documentos, chat, enquetes e fluxo editorial.
