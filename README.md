@@ -1,53 +1,59 @@
-# JornalTec V64.0 — Reconstrução Completa
+# JornalTec V64.0
 
-Esta é a área de trabalho inicial da V64.0. A V63.0 original foi preservada em `index.html`; a primeira entrega prepara execução local, validação sintática e documentação da auditoria.
+A V64 está em reconstrução na branch `v64-foundation`. A aplicação legada V63 foi preservada como base funcional enquanto os módulos são migrados. A branch `main` não foi alterada.
 
-## Requisitos
+## Projeto Supabase conectado
 
-- Node.js 20 ou superior
-- npm
+- Projeto: `jornal claude`
+- Project ref: `qzvkycvtdfaodswcauzr`
+- Região: `us-east-2`
+- URL: `https://qzvkycvtdfaodswcauzr.supabase.co`
 
-## Conexão com o Supabase oficial
+A configuração do navegador e dos serviços modulares usa as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. O arquivo `.env.example` já contém a URL e a chave pública anon do projeto oficial. Essa chave é destinada ao cliente; as permissões continuam sendo aplicadas pelo Auth e pelas políticas RLS.
 
-A aplicação está configurada para o projeto `jornal claude` (`qzvkycvtdfaodswcauzr`). A URL e a chave pública anon ficam em variáveis de ambiente; o Vite injeta os valores no HTML e os serviços em `src/services/supabase/` usam as mesmas variáveis. O arquivo `.env.example` contém somente a configuração pública. Nunca use `service_role` no navegador.
-
-Antes de iniciar localmente, copie `.env.example` para `.env.local`. O `.env.local` é ignorado pelo Git.
+**Nunca use a chave `service_role` no frontend.**
 
 ## Executar localmente
 
+Requisitos: Node.js 20 ou superior e npm.
+
 ```bash
+cp .env.example .env.local
 npm install
 npm run check:syntax
 npm run dev
 ```
 
-O Vite exibirá o endereço local no terminal (normalmente `http://localhost:5173`).
+O Vite exibirá o endereço local, normalmente `http://localhost:5173`.
 
-## Gerar build
+Para gerar a versão de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
 
+O arquivo `.env.local` é ignorado pelo Git. Não o envie ao repositório.
+
 ## Estrutura
 
-- `index.html`: aplicação legada V63 preservada e servida pelo Vite, agora lendo a conexão Supabase por variáveis de ambiente.
-- `docs/AUDITORIA-INICIAL-V64.md`: achados confirmados na auditoria.
-- `docs/LEIA-ME-V63.0-ORIGINAL.txt`: instruções originais da versão de partida.
-- `sql/historico/`: 23 conteúdos SQL distintos extraídos do histórico recebido.
-- `tests/check-inline-js.mjs`: validação sintática dos scripts inline.
+- `index.html`: aplicação V63 preservada, agora com configuração Supabase injetada pelo Vite.
+- `src/core/`: configuração e contratos básicos compartilhados.
+- `src/services/supabase/`: cliente modular e operações de autenticação.
+- `sql/migrations/`: migrações aplicadas e versionadas para V64.
+- `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`: auditoria do projeto oficial.
+- `docs/STATUS-IMPLEMENTACAO-V64.md`: estado real do trabalho.
 
-## Segurança e banco
+## Estado atual
 
-Não coloque `service_role` no frontend ou neste repositório. O HTML e os serviços modulares usam `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`; a chave anon é pública por definição e as permissões reais dependem de RLS. As políticas e funções do projeto oficial foram auditadas e as correções aplicadas estão documentadas em `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
+A conexão do código com o projeto Supabase oficial está configurada e os nomes das dez RPCs utilizadas foram conferidos no banco. Cinco migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
 
-## Estado da entrega
+A V64 ainda não é uma versão final de produção. A migração de todos os módulos para a arquitetura modular, os testes ponta a ponta pelo navegador e a validação do build ainda precisam ser concluídos. Consulte o relatório de auditoria antes de executar novas alterações no banco.
 
-A V64.0 ainda não está completa. Esta etapa é uma base executável e auditável, não uma declaração de que todos os módulos planejados já foram implementados. Consulte `docs/AUDITORIA-INICIAL-V64.md`.
+## Segurança
 
-> Nota desta etapa: a validação sintática dos scripts inline passou. A instalação de dependências não terminou neste ambiente; por isso, o build Vite ainda precisa ser executado após `npm install` em uma máquina com acesso ao registro npm.
-
-## Auditoria do projeto Supabase oficial
-
-O projeto oficial confirmado é `jornal claude` (`qzvkycvtdfaodswcauzr`). A auditoria e a primeira correção aplicada estão documentadas em [docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md](docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md). A migração corrigiu a validação do cargo Leitores (nível 5) e restringiu a execução anônima de funções privilegiadas. A V64 continua em desenvolvimento e ainda não deve ser considerada pronta para produção.
+- Não coloque chaves administrativas no cliente.
+- Não desative RLS para contornar erros.
+- Toda nova tabela deve ter políticas RLS coerentes com os cargos.
+- Toda alteração de banco deve ser versionada em `sql/migrations/` e verificada no projeto oficial.
+- A branch `main` e a versão legada devem permanecer preservadas até a aprovação da nova versão.
