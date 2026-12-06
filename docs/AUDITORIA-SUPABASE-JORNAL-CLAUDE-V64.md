@@ -71,3 +71,12 @@ A branch ainda contém uma base de transição: o `index.html` legado tem cerca 
 - A RPC `cast_event_vote` agora localiza e atualiza opções pela mesma ordenação `position, id` usada nas telas.
 - O app grava a posição no momento de criar a enquete e ordena as opções nas visualizações pública, interna e administrativa.
 - A coluna mantém default 0 para compatibilidade transitória com clientes antigos; a versão atual grava posições explícitas.
+
+
+## Atualização V64 — cargos ausentes e permissões editoriais (06/12/2026)
+
+- A auditoria encontrou 25 contas Auth e 25 perfis, mas apenas 4 linhas em `jornatec_user_roles`; 21 contas antigas não tinham cargo explícito. O trigger de nível Leitor já existia para novos cadastros, mas não fazia backfill retroativo.
+- Aplicada a migração `v64_null_safe_editorial_permissions`: as 21 contas sem cargo receberam nível 5 (Leitores), sem modificar os quatro cargos existentes (1 Criador e 3 Direção).
+- As funções `jornatec_move_editorial_to_trash`, `jornatec_restore_editorial_from_trash` e `jornatec_transition_editorial_item` agora convertem nível ausente em `-1` antes das verificações. Isso impede que comparações SQL com `NULL` sejam interpretadas como autorização.
+- Verificação posterior: 25 usuários Auth, 25 perfis, 25 cargos, 21 Leitores e zero contas sem cargo/registro de Criador.
+- Nenhuma conta foi promovida a cargo privilegiado; nenhum usuário, perfil, documento ou evento foi removido.
