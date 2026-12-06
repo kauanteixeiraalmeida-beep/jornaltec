@@ -2771,7 +2771,19 @@ async function canDeleteEditorialContent(showMessage=true){
  return allowed;
 }
 
+// Evita inicializações duplicadas quando login, restauração de sessão e
+// o evento do Supabase Auth chegam quase ao mesmo tempo.
+let enteringSession = null;
 async function enterSession(user){
+  if(!user?.id)return;
+  if(me===user.id)return;
+  if(enteringSession){
+    if(enteringSession.userId===user.id)return enteringSession.promise;
+    await enteringSession.promise.catch(()=>{});
+    return enterSession(user);
+  }
+  const pending={userId:user.id,promise:null};
+  pending.promise=(async()=>{
   const p=await ensureProfile(user);
   me=user.id;
   try{sessionStorage.setItem("jornal_me",user.id)}catch(e){}
@@ -2786,6 +2798,10 @@ async function enterSession(user){
   renderPublicLatest(window.jtPublicDocs||[]);renderPublicInterviewCards(window.jtPublicDocs||[]);
   if($('jt-dedicated-archive')&&!$('jt-dedicated-archive').hidden)renderDedicatedArchive();
   startNotifications();chatInit();await startRealtime();
+  })();
+  enteringSession=pending;
+  try{await pending.promise;}
+  finally{if(enteringSession===pending)enteringSession=null;}
 }
 
 async function signIn(){
@@ -3609,6 +3625,9 @@ async function restoreSession(force=false){
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error)throw error;
     if(session?.user){
+      // pageshow/visibilitychange podem disparar várias restaurações; se a
+      // mesma conta já está ativa, não reinicializa notificações, chat e Realtime.
+      if(me===session.user.id)return;
       await enterSession(session.user);
     }else if(!me){
       // Visitante sem sessão: permanece no portal público, nunca na tela de login.
