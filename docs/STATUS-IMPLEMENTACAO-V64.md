@@ -22,9 +22,11 @@
 
 ## Banco e segurança
 
-- Seis migrações foram aplicadas no projeto oficial. Consulte `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
+- Sete migrações foram aplicadas no projeto oficial. Consulte `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
 - Nenhuma tabela, bucket ou registro existente foi apagado.
 - A validação do nível 5 (Leitores), as permissões de funções privilegiadas e a leitura pública de documentos foram corrigidas.
+- As 21 contas antigas que não tinham cargo receberam apenas o nível mínimo Leitor (5), conforme a regra já aplicada a novos cadastros; os 4 cargos existentes (Criador e Direção) foram preservados.
+- As funções de lixeira, restauração e transição editorial agora tratam nível ausente como não autorizado.
 - A tabela `event_options` recebeu a coluna `position`; a RPC `cast_event_vote` e as três telas que exibem enquetes usam a mesma ordenação. A migração foi aditiva e preservou os dados existentes. Na verificação anterior à migração havia 1 evento, 0 opções e 0 votos.
 - As policies duplicadas identificadas foram consolidadas sem alterar os limites funcionais pretendidos.
 - Permanecem tarefas de auditoria de RPCs autenticadas, desempenho RLS, índices de FKs e configuração de proteção contra senhas comprometidas.
