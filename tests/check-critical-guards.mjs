@@ -65,7 +65,7 @@ assert.match(permissionMigration, /select u\.id, 5, 'Leitores', null/);
 console.log("OK: migrações de enquetes e permissões verificadas.");
 
 const publishedManager = functionBody(html, "async function jtaLoadPublished(host, filter='all', search=''){");
-assert.match(publishedManager, /jtaQueryTable\('documents','\\*',500\)/, "A gestão de publicações deve consultar os documentos reais.");
+assert.ok(publishedManager.includes("jtaQueryTable('documents','*',500)"), "A gestão de publicações deve consultar os documentos reais.");
 assert.match(publishedManager, /is_public!==false/, "A gestão deve distinguir publicações públicas e privadas.");
 assert.match(publishedManager, /data-jta-doc-visibility/, "A gestão deve oferecer controle de visibilidade.");
 assert.match(publishedManager, /data-jta-doc-edit/, "A gestão deve oferecer edição dos metadados do documento.");
