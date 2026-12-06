@@ -1,37 +1,34 @@
--- JornalTec V64.0
--- Restringe leitura anonima de documentos e arquivos ao conteudo marcado como publico.
--- Revisado com base nas politicas informadas pelo usuario em 2026-12-05.
--- IMPORTANTE: revisar no ambiente de homologacao antes de aplicar em producao.
+-- JornalTec V64.0 — revisado no projeto oficial jornal claude.
+-- Impede que anon leia metadados ou arquivos que nao estejam explicitamente publicos.
+-- Mantem leitura interna autenticada e uploads atuais.
 
-BEGIN;
+begin;
 
--- A tabela documents possui a coluna is_public (confirmada no diagnostico).
-DROP POLICY IF EXISTS jt_v59_1_public_documents_read ON public.documents;
-CREATE POLICY jt_v64_public_documents_read
-ON public.documents
-FOR SELECT
-TO anon
-USING (is_public IS TRUE);
+drop policy if exists jt_v59_1_public_documents_read on public.documents;
+drop policy if exists jt_v64_public_documents_read on public.documents;
+create policy jt_v64_public_documents_read
+on public.documents
+for select
+to anon
+using (is_public is true);
 
--- O bucket documents permanece privado. A politica de leitura anonima
--- permite somente objetos associados a registros explicitamente publicos.
-DROP POLICY IF EXISTS jt_v59_5_public_document_files_read ON storage.objects;
-CREATE POLICY jt_v64_public_document_files_read
-ON storage.objects
-FOR SELECT
-TO anon
-USING (
+drop policy if exists jt_v59_5_public_document_files_read on storage.objects;
+drop policy if exists jt_v64_public_document_files_read on storage.objects;
+create policy jt_v64_public_document_files_read
+on storage.objects
+for select
+to anon
+using (
   bucket_id = 'documents'
-  AND EXISTS (
-    SELECT 1
-    FROM public.documents AS d
-    WHERE d.storage_path = storage.objects.name
-      AND d.is_public IS TRUE
+  and exists (
+    select 1
+    from public.documents as d
+    where d.storage_path = storage.objects.name
+      and d.is_public is true
   )
 );
 
-COMMIT;
+commit;
 
--- Nao altera as politicas authenticated, os arquivos do chat ou o bucket docs.
--- Nao altera INSERT/UPDATE/DELETE.
--- Testar anon e authenticated separadamente apos aplicar em homologacao.
+-- As policies authenticated e os buckets docs/documento permanecem inalterados.
+-- Nenhum registro ou arquivo foi apagado.
