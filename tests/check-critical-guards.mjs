@@ -63,3 +63,17 @@ const permissionMigration = fs.readFileSync(
 assert.match(permissionMigration, /coalesce\(public\.jornatec_current_access_level\(\), -1\)/);
 assert.match(permissionMigration, /select u\.id, 5, 'Leitores', null/);
 console.log("OK: migrações de enquetes e permissões verificadas.");
+
+const publishedManager = functionBody(html, "async function jtaLoadPublished(host, filter='all', search=''){");
+assert.match(publishedManager, /\.from\('documents','\*',500\)/, "A gestão de publicações deve consultar os documentos reais.");
+assert.match(publishedManager, /is_public!==false/, "A gestão deve distinguir publicações públicas e privadas.");
+assert.match(publishedManager, /data-jta-doc-visibility/, "A gestão deve oferecer controle de visibilidade.");
+assert.match(publishedManager, /data-jta-doc-edit/, "A gestão deve oferecer edição dos metadados do documento.");
+const adminActionsStart = html.indexOf("async function jtaHandleAdminAction(target){");
+const adminActionsEnd = html.indexOf("\nfunction jtaLoadDashboard", adminActionsStart);
+assert.notEqual(adminActionsStart, -1, "Ações administrativas não encontradas.");
+const adminActions = html.slice(adminActionsStart, adminActionsEnd);
+assert.match(adminActions, /update\(\{is_public:nextPublic\}\)/, "A visibilidade deve ser salva no Supabase.");
+assert.match(adminActions, /update\(\{title:title\.trim\(\),section:section\.trim\(\)\|\|null\}\)/, "Os metadados devem ser salvos no Supabase.");
+console.log("OK: gerenciamento administrativo de publicações verificado.");
+
