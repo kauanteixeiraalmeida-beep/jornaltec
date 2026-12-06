@@ -47,7 +47,7 @@ O Vite usa a base `/jornaltec/` para manter os caminhos corretos quando o app fo
 
 ## Estado real
 
-A conexão do código com o projeto Supabase oficial está configurada e os nomes das RPCs usadas pelo app foram conferidos no banco. Cinco migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
+A conexão do código com o projeto Supabase oficial está configurada e os nomes das RPCs usadas pelo app foram conferidos no banco. Sete migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
 
 A validação automática de sintaxe e build está sendo preparada na branch `v64-foundation`. Ainda não há confirmação de teste ponta a ponta no navegador nem de publicação da V64 no endereço público. A branch `main` permanece intocada até a validação e aprovação da atualização.
 
