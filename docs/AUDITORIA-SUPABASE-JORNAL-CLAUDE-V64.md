@@ -21,6 +21,9 @@ Arquivo: `sql/migrations/2026-12-05-v64-fix-reader-role-and-secure-definer-acl.s
 2. Removido EXECUTE público/anônimo das funções internas de gatilho.
 3. Removido EXECUTE de `anon` e `PUBLIC` das RPCs internas; concedido a `authenticated` nas funções usadas pelo cliente.
 4. Restrita a função de publicação automática de itens agendados a `service_role`.
+5. Restringida a leitura pública de metadados e arquivos no bucket `documents` a registros com `is_public IS TRUE`.
+6. Adicionadas policies equivalentes para usuários autenticados, para que leitores nível 5 também consigam abrir publicações públicas quando estiverem logados.
+7. Removidas policies RLS duplicadas em `categories` e `journal_events`; a exclusão de votos foi consolidada em uma policy que preserva a permissão do próprio usuário e do Criador/Publicador.
 
 ## Verificação pós-migração
 
@@ -29,12 +32,15 @@ Consultas somente de leitura confirmaram:
 - As funções internas de gatilho não podem ser executadas por `anon` nem por `authenticated` diretamente.
 - As RPCs do aplicativo não são executáveis por `anon` e continuam concedidas a `authenticated`.
 - A rotina de agendamento não é executável por usuários anônimos/autenticados e mantém concessão a `service_role`.
+- A policy pública de documentos exige `is_public IS TRUE`; a policy de Storage exige o mesmo sinalizador no registro associado.
+- Leitores autenticados também têm leitura somente para documentos e arquivos explicitamente públicos.
+- A auditoria pós-correção confirma que as duplicações idênticas removidas não reaparecem; as permissões combinadas de exclusão de votos foram mantidas.
 
 ## Achados ainda pendentes
 
 - O Supabase Advisor ainda sinaliza 17 funções `SECURITY DEFINER` acessíveis a `authenticated`. Várias são RPCs intencionais com validação de identidade/cargo dentro do corpo; a revisão individual de autorização e de cada caminho de chamada precisa continuar. Não revogar em massa sem adaptar o cliente.
 - Proteção de senha comprometida está desativada nas configurações de Auth; requer habilitação e avaliação do fluxo de cadastro/recuperação.
-- Há políticas RLS permissivas duplicadas e 37 alertas de initplan/performance. Consolidar apenas após comparar a semântica de cada política e os papéis que o app usa.
+- Ainda existem 29 alertas de initplan/performance em policies RLS. Corrigir em lotes pequenos, preservando os mesmos predicados e validando cada módulo.
 - Há 20 FKs sem índice de cobertura apontadas pelo Advisor; priorizar tabelas e consultas de maior uso.
 - O bucket `jornatec-chat` tem limite de 20 MiB e MIME allowlist. Os buckets `docs`, `documento` e `documents` são privados; validar o código de upload/preview e as policies de Storage antes de consolidar.
 - Não há Edge Functions implantadas no projeto.
@@ -46,7 +52,7 @@ A branch ainda contém uma base de transição: o `index.html` legado tem cerca 
 
 ## Próximas etapas
 
-1. Revisar as 17 RPCs SECURITY DEFINER, autorização por nível e funções com dados sensíveis.
+1. Continuar a revisão das 17 RPCs SECURITY DEFINER acessíveis a `authenticated`; os alertas do Advisor agora são sobre endpoints autenticados intencionais e precisam ser avaliados por função.
 2. Revisar policies RLS de todas as tabelas e policies de Storage, incluindo as duplicadas.
 3. Corrigir integração de autenticação/cadastro e validar cargos 0–5.
 4. Migrar o legado gradualmente para módulos sem quebrar a V63.
