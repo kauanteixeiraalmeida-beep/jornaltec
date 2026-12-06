@@ -1,0 +1,55 @@
+# Auditoria e correções — JornalTec V64.0
+
+Data: 2026-12-05  
+Projeto Supabase confirmado: `jornal claude`  
+Project ref: `qzvkycvtdfaodswcauzr`  
+Conta conectada: `app que deu certo`
+
+## Escopo e preservação
+
+- Auditoria realizada diretamente no projeto Supabase confirmado pelo usuário.
+- Nenhuma tabela, linha de dados ou bucket foi apagado.
+- A V63 original permanece preservada em `index.html`; a V64 está isolada na branch `v64-foundation`.
+- A migração abaixo foi aplicada com sucesso no projeto confirmado e também versionada nesta branch.
+- Nenhuma migração antiga preparada para outro projeto foi executada.
+
+## Correções aplicadas
+
+Arquivo: `sql/migrations/2026-12-05-v64-fix-reader-role-and-secure-definer-acl.sql`
+
+1. Corrigido `jornatec_guard_user_level()`: agora aceita níveis de 0 a 5, alinhado ao CHECK da tabela e ao gatilho `jornatec_set_default_reader_role()`, que cria novos usuários como Leitores (nível 5).
+2. Removido EXECUTE público/anônimo das funções internas de gatilho.
+3. Removido EXECUTE de `anon` e `PUBLIC` das RPCs internas; concedido a `authenticated` nas funções usadas pelo cliente.
+4. Restrita a função de publicação automática de itens agendados a `service_role`.
+
+## Verificação pós-migração
+
+Consultas somente de leitura confirmaram:
+- A função de validação aceita nível 5.
+- As funções internas de gatilho não podem ser executadas por `anon` nem por `authenticated` diretamente.
+- As RPCs do aplicativo não são executáveis por `anon` e continuam concedidas a `authenticated`.
+- A rotina de agendamento não é executável por usuários anônimos/autenticados e mantém concessão a `service_role`.
+
+## Achados ainda pendentes
+
+- O Supabase Advisor ainda sinaliza 17 funções `SECURITY DEFINER` acessíveis a `authenticated`. Várias são RPCs intencionais com validação de identidade/cargo dentro do corpo; a revisão individual de autorização e de cada caminho de chamada precisa continuar. Não revogar em massa sem adaptar o cliente.
+- Proteção de senha comprometida está desativada nas configurações de Auth; requer habilitação e avaliação do fluxo de cadastro/recuperação.
+- Há políticas RLS permissivas duplicadas e 37 alertas de initplan/performance. Consolidar apenas após comparar a semântica de cada política e os papéis que o app usa.
+- Há 20 FKs sem índice de cobertura apontadas pelo Advisor; priorizar tabelas e consultas de maior uso.
+- O bucket `jornatec-chat` tem limite de 20 MiB e MIME allowlist. Os buckets `docs`, `documento` e `documents` são privados; validar o código de upload/preview e as policies de Storage antes de consolidar.
+- Não há Edge Functions implantadas no projeto.
+- O SQL Editor salvo (a lista de consultas salvas) não é exposto pela listagem de migrations/notebooks; a quantidade de consultas salvas ainda não foi verificada.
+
+## Estado do código V64
+
+A branch ainda contém uma base de transição: o `index.html` legado tem cerca de 655 KB, 42 blocos de estilo, 51 chamadas Supabase `.from()`, 13 chamadas `.rpc()`, e ainda usa localStorage/IndexedDB para preferências e rascunhos. O `package.json` declara Vite e Supabase JS, mas o app legado ainda carrega Supabase JS por CDN. Não declarar a V64 pronta nem modularizada até completar a migração por módulos, corrigir fluxos, adicionar testes e executar build/testes em ambiente com dependências instaláveis.
+
+## Próximas etapas
+
+1. Revisar as 17 RPCs SECURITY DEFINER, autorização por nível e funções com dados sensíveis.
+2. Revisar policies RLS de todas as tabelas e policies de Storage, incluindo as duplicadas.
+3. Corrigir integração de autenticação/cadastro e validar cargos 0–5.
+4. Migrar o legado gradualmente para módulos sem quebrar a V63.
+5. Implementar testes automatizados para autenticação, publicação, agenda, chat, anexos, enquetes, permissões e recuperação editorial.
+6. Executar `npm ci`, verificações e `npm run build`; registrar os resultados reais.
+7. Só então preparar PR/release; não fazer merge automático para `main` nem mudanças adicionais destrutivas no banco.
