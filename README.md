@@ -7,6 +7,12 @@ Esta é a área de trabalho inicial da V64.0. A V63.0 original foi preservada em
 - Node.js 20 ou superior
 - npm
 
+## Conexão com o Supabase oficial
+
+A aplicação está configurada para o projeto `jornal claude` (`qzvkycvtdfaodswcauzr`). A URL e a chave pública anon ficam em variáveis de ambiente; o Vite injeta os valores no HTML e os serviços em `src/services/supabase/` usam as mesmas variáveis. O arquivo `.env.example` contém somente a configuração pública. Nunca use `service_role` no navegador.
+
+Antes de iniciar localmente, copie `.env.example` para `.env.local`. O `.env.local` é ignorado pelo Git.
+
 ## Executar localmente
 
 ```bash
@@ -26,7 +32,7 @@ npm run preview
 
 ## Estrutura
 
-- `index.html`: base funcional V63.0 preservada nesta etapa.
+- `index.html`: aplicação legada V63 preservada e servida pelo Vite, agora lendo a conexão Supabase por variáveis de ambiente.
 - `docs/AUDITORIA-INICIAL-V64.md`: achados confirmados na auditoria.
 - `docs/LEIA-ME-V63.0-ORIGINAL.txt`: instruções originais da versão de partida.
 - `sql/historico/`: 23 conteúdos SQL distintos extraídos do histórico recebido.
@@ -34,7 +40,7 @@ npm run preview
 
 ## Segurança e banco
 
-Não coloque `service_role` no frontend ou neste repositório. O arquivo `.env.example` é apenas referência para a futura modularização; a V63.0 ainda preserva a configuração pública original dentro do HTML. A consolidação final do SQL depende da comparação com o schema atualmente instalado no Supabase.
+Não coloque `service_role` no frontend ou neste repositório. O HTML e os serviços modulares usam `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`; a chave anon é pública por definição e as permissões reais dependem de RLS. As políticas e funções do projeto oficial foram auditadas e as correções aplicadas estão documentadas em `docs/AUDITORIA-SUPABASE-JORNAL-CLAUDE-V64.md`.
 
 ## Estado da entrega
 
