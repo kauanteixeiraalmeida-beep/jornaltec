@@ -48,3 +48,18 @@ for (const query of nestedPollQueries) {
   assert.match(query, /\.order\(['"]id['"],\s*\{referencedTable:\s*['"]event_options['"]/);
 }
 console.log("OK: ordem de opções das enquetes verificada.");
+
+const pollMigration = fs.readFileSync(
+  "sql/migrations/2026-12-06-v64-stable-poll-option-order.sql",
+  "utf8"
+);
+assert.match(pollMigration, /add column if not exists position integer/);
+assert.match(pollMigration, /order by position, id/);
+
+const permissionMigration = fs.readFileSync(
+  "sql/migrations/2026-12-06-v64-null-safe-editorial-permissions.sql",
+  "utf8"
+);
+assert.match(permissionMigration, /coalesce\(public\.jornatec_current_access_level\(\), -1\)/);
+assert.match(permissionMigration, /select u\.id, 5, 'Leitores', null/);
+console.log("OK: migrações de enquetes e permissões verificadas.");
