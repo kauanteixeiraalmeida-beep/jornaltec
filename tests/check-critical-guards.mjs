@@ -122,3 +122,20 @@ assert.ok(html.includes("jtaLoadGenericTable(host,'comments'"), "A busca deve at
 assert.ok(html.includes("jtaLoadGenericTable(host,'categories'"), "A busca deve atualizar a listagem de categorias.");
 assert.ok(html.includes("jtaLoadGenericTable(host,'documents'"), "A busca deve atualizar a listagem de arquivos.");
 
+
+const editorialQueue = functionBody(html, "async function jtaLoadQueue(host, statusFilter){");
+assert.ok(editorialQueue.includes('data-jta-interview-fields'), "O fluxo editorial deve apresentar campos próprios para entrevistas.");
+assert.ok(editorialQueue.includes('name="interviewee"') && editorialQueue.includes('name="interviewer"'), "A entrevista deve registrar entrevistado e entrevistador.");
+assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista deve armazenar perguntas e respostas estruturadas.");
+assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila deve recuperar os metadados de entrevista salvos no JSONB.");
+assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
+assert.ok(html.includes("fields.style.display=show?'grid':'none'"), "Os campos de entrevista devem aparecer somente quando o tipo Entrevista for selecionado.");
+const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const form=e.target.closest('[data-jta-queue-create]')");
+const queueSubmitEnd = html.indexOf("root.addEventListener('click'", queueSubmitStart);
+assert.notEqual(queueSubmitStart, -1, "O salvamento da fila editorial não foi encontrado.");
+const queueSubmit = html.slice(queueSubmitStart, queueSubmitEnd);
+assert.ok(queueSubmit.includes("interviewee:String(fd.get('interviewee')||'').trim()"), "O formulário deve persistir a pessoa entrevistada.");
+assert.ok(queueSubmit.includes("questions:String(fd.get('interview_questions')||'').trim()"), "O formulário deve persistir perguntas e respostas.");
+assert.ok(queueSubmit.includes("content_type==='interview'&&(!interview.interviewee||!interview.questions)"), "Entrevistas precisam validar entrevistado e conteúdo antes do salvamento.");
+assert.ok(queueSubmit.includes("payload={body,summary,...(interview?{interview}: {})}"), "Os dados estruturados devem ser persistidos no payload JSONB da fila, sem criar armazenamento local.");
+console.log("OK: formulário estruturado de entrevistas integrado à fila editorial do Supabase.");
