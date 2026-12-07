@@ -130,6 +130,9 @@ assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista d
 assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila deve recuperar os metadados de entrevista salvos no JSONB.");
 assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
 assert.ok(editorialQueue.includes("data-jta-announcement-fields"), "O fluxo editorial deve ter campos específicos para comunicados.");
+assert.ok(editorialQueue.includes("contentTypeFilter==='announcement'"), "A tela de comunicados deve restringir o formulário a esse tipo de conteúdo.");
+assert.ok(editorialQueue.includes("const scopedRows=contentTypeFilter?rows.filter(r=>r.content_type===contentTypeFilter):rows"), "A fila deve filtrar os itens pelo tipo selecionado.");
+
 assert.ok(editorialQueue.includes("announcementDetails") && editorialQueue.includes("announcement.audience"), "A fila deve exibir público-alvo e dados do comunicado.");
 assert.ok(editorialQueue.includes("announcement.valid_until") && editorialQueue.includes("announcement.priority"), "O comunicado deve exibir validade e prioridade quando informadas.");
 
@@ -140,6 +143,9 @@ assert.ok(editorialQueue.includes("a rotina automática do servidor ainda não e
 assert.ok(editorialQueue.includes(">Concluir etapa</button>") && editorialQueue.includes(">Registrar horário</button>"), "As ações devem descrever o que realmente fazem.");
 assert.ok(editorialQueue.includes("Horário registrado:") && editorialQueue.includes("r.scheduled_at"), "A fila deve mostrar a data/hora registrada para cada item agendado.");
 assert.ok(html.includes("Concluídos na fila") && html.includes("Horário registrado"), "O painel geral não deve chamar os status internos de publicações públicas.");
+const adminPageRouter = functionBody(html, "function page(id){");
+assert.ok(adminPageRouter.includes("if(id==='announcements'){jtaLoadQueue(c,null,'announcement');return;}"), "A seção Comunicados deve abrir a fila real de comunicados.");
+assert.ok(html.includes("announcements:['Comunicados','Prepare, revise e acompanhe comunicados"), "A seção Comunicados deve ter uma descrição correspondente às funções existentes.");
 const editorialActionHandler = functionBody(html, "async function jtaHandleAdminAction(target){");
 assert.ok(editorialActionHandler.includes("match(/^(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}):(\\d{2})$/)"), "O agendamento deve validar o formato de data/hora local.");
 assert.ok(editorialActionHandler.includes("localDate.getTime()<=Date.now()"), "O agendamento deve rejeitar datas passadas.");
