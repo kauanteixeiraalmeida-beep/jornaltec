@@ -130,6 +130,11 @@ assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista d
 assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila deve recuperar os metadados de entrevista salvos no JSONB.");
 assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
 assert.ok(editorialQueue.includes("typeLabel={article:'Notícia / matéria',interview:'Entrevista'"), "Os tipos editoriais devem aparecer com nomes claros em português.");
+assert.ok(editorialQueue.includes("Concluído na fila"), "A etapa interna não deve ser apresentada como publicação pública.");
+assert.ok(editorialQueue.includes("não cria uma publicação em <code>documents</code>"), "A interface deve explicar que concluir a fila não cria documento público.");
+assert.ok(editorialQueue.includes("a rotina automática do servidor ainda não está configurada"), "A interface deve informar que o agendamento automático não está ativo.");
+assert.ok(editorialQueue.includes(">Concluir etapa</button>") && editorialQueue.includes(">Registrar horário</button>"), "As ações devem descrever o que realmente fazem.");
+
 assert.ok(html.includes("fields.style.display=show?'grid':'none'"), "Os campos de entrevista devem aparecer somente quando o tipo Entrevista for selecionado.");
 const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const form=e.target.closest('[data-jta-queue-create]')");
 const queueSubmitEnd = html.indexOf("root.addEventListener('click'", queueSubmitStart);
