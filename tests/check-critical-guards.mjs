@@ -105,6 +105,13 @@ assert.match(categoryWriter, /const additions=desired\.filter\(name=>!currentNam
 assert.doesNotMatch(categoryWriter, /\.delete\(\)\.eq\(["']owner_id["'],\s*me\);/, "A atualização não pode apagar todas as categorias do usuário antes de recriá-las.");
 console.log("OK: atualização incremental e não destrutiva de categorias verificada.");
 
+assert.ok(html.includes('<h2>Vídeos e reportagens</h2>'), "A área pública deve identificar a coleção como vídeos, sem presumir que todos são entrevistas.");
+assert.ok(html.includes("kindLabel=k==='video'?'VÍDEO'"), "O arquivo público deve classificar os vídeos pelo tipo real do arquivo.");
+assert.ok(html.includes(">Vídeos</button>"), "O filtro do arquivo deve usar o tipo de mídia real.");
+assert.ok(!html.includes("ENTREVISTA / VÍDEO"), "A listagem não deve classificar automaticamente todo vídeo como entrevista.");
+console.log("OK: classificação pública de vídeos alinhada ao conteúdo real.");
+
+
 
 assert.ok(html.includes("['author_name','Autor'],['author_email','E-mail'],['body','Comentário']"), "A tela de comentários deve usar os campos reais de autoria e conteúdo.");
 assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar os campos reais name e owner_id.");
