@@ -100,6 +100,8 @@ console.log("OK: integração dos históricos administrativos e de cargos verifi
 
 assert.ok(html.includes("['author_name','Autor'],['body','Comentário']"), "A tela de comentários deve usar as colunas reais author_name e body.");
 assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar as colunas reais name e owner_id.");
-assert.ok(html.includes("Comentários recebidos"), "A tela não deve prometer moderação que ainda não está implementada.");
+assert.ok(html.includes("Comentários recebidos"), "A tela deve identificar a consulta de comentários.");
+assert.ok(html.includes("author_email"), "A tela administrativa deve exibir o e-mail do autor quando disponível.");
+assert.ok(html.includes("data-jta-generic-search"), "As tabelas administrativas devem oferecer busca nos campos exibidos.");
 assert.ok(html.includes("Categorias cadastradas"), "A tela deve identificar corretamente a consulta de categorias.");
 console.log("OK: campos reais das telas de comentários e categorias verificados.");
