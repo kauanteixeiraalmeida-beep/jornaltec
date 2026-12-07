@@ -4203,6 +4203,7 @@ function jtaRowsTable(rows, fields){
  return `<div style="overflow:auto"><table class="jta-table"><thead><tr>${fields.map(([k,l])=>`<th>${adminEscape(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${fields.map(([k])=>`<td>${adminEscape(typeof r[k]==='object'?JSON.stringify(r[k]):(r[k]??'—'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 async function jtaLoadQueue(host, statusFilter, contentTypeFilter){
+ if(contentTypeFilter===undefined&&window.jtAdminCurrentPage==='announcements')contentTypeFilter='announcement';
  host.innerHTML='<article class="jta-card">Carregando fila editorial do Supabase…</article>';
  try{
   const rows=await jtaQueryTable('jornatec_editorial_queue');
