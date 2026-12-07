@@ -56,6 +56,16 @@ Tabelas públicas consultadas:
 
 Não foram encontradas tabelas públicas dedicadas a entrevistas, planilhas, sugestões, comunicados, consentimentos, sessões, métricas de audiência ou configurações gerais do portal. A tabela `journal_events` também coexiste com `events`; o código atual do portal e da área administrativa consulta `events`, portanto a tabela antiga precisa ser investigada antes de qualquer remoção.
 
+### Snapshot dos dados (consulta somente leitura em 07/12/2026)
+
+- `documents`: 11 registros.
+- `events`: 1 registro.
+- `journal_events`: 0 registros.
+- `event_options` e `event_votes`: 0 registros.
+- `categories`: 0 registros.
+
+Isso confirma que `events` é a tabela ativa com dados neste momento e que `journal_events` está vazia na consulta realizada. Ainda assim, a tabela legada deve permanecer até a revisão de dependências e do histórico de migrações. A ausência atual de categorias próprias também não significa que a interface não possa exibir seções derivadas dos documentos.
+
 ### Storage
 
 Buckets existentes, todos privados:
