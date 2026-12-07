@@ -170,3 +170,11 @@ assert.ok(queueSubmit.includes("announcement_valid_until") && queueSubmit.includ
 assert.ok(queueSubmit.includes("...(announcement?{announcement}:{})"), "Os metadados de comunicado devem ser persistidos no JSONB da fila.");
 
 console.log("OK: formulário estruturado de entrevistas integrado à fila editorial do Supabase.");
+
+
+const trashRestoreProposal = fs.readFileSync("sql/proposals/jornatec-restore-trash-owner-guard-v64.sql", "utf8");
+assert.ok(trashRestoreProposal.includes("v_level = 4 and v_item.submitted_by <> auth.uid()"), "A proposta da lixeira deve impedir nível 4 de restaurar itens de outros autores.");
+assert.ok(trashRestoreProposal.includes("v_level not in (0, 4)"), "A proposta da lixeira deve manter apenas níveis 0 e 4 autorizados.");
+assert.ok(trashRestoreProposal.includes("v_item public.jornatec_editorial_queue"), "A proposta deve consultar e bloquear o item original antes de restaurar.");
+assert.ok(trashRestoreProposal.includes("restored_at is null") && trashRestoreProposal.includes("expires_at > now()"), "A proposta deve preservar expiração e restauração única.");
+console.log("OK: proposta de restauração da lixeira com verificação de propriedade.");
