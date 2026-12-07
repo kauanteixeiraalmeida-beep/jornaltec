@@ -98,6 +98,14 @@ assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
 console.log("OK: integração dos históricos administrativos e de cargos verificada.");
 
+const categoryWriter = functionBody(html, "async function setCats(a){");
+assert.match(categoryWriter, /select\(["']id,name["']\)/, "A atualização de categorias deve ler os registros existentes antes de alterá-los.");
+assert.match(categoryWriter, /\.in\(["']id["'],\s*removeIds\)/, "A remoção deve atingir somente as categorias que saíram da lista desejada.");
+assert.match(categoryWriter, /const additions=desired\.filter\(name=>!currentNames\.has\(name\)\)/, "A atualização deve inserir apenas categorias novas.");
+assert.doesNotMatch(categoryWriter, /\.delete\(\)\.eq\(["']owner_id["'],\s*me\);/, "A atualização não pode apagar todas as categorias do usuário antes de recriá-las.");
+console.log("OK: atualização incremental e não destrutiva de categorias verificada.");
+
+
 assert.ok(html.includes("['author_name','Autor'],['author_email','E-mail'],['body','Comentário']"), "A tela de comentários deve usar os campos reais de autoria e conteúdo.");
 assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar os campos reais name e owner_id.");
 assert.ok(html.includes("Comentários recebidos") && html.includes("Categorias cadastradas"), "As telas devem identificar corretamente as seções.");
