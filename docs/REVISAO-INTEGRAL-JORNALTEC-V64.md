@@ -152,3 +152,9 @@ A revisão de código e banco foi feita sem publicar a aplicação e sem alterar
 - Os cartões da fila exibem a data/hora registrada em scheduled_at.
 - O painel geral usa “Horário registrado” e “Concluídos na fila” em vez de “Agendados” e “Publicados”, para não confundir estados internos com publicação pública.
 - A rotina automática permanece não configurada. A documentação oficial do Supabase confirma que Cron depende de pg_cron e pode chamar funções do banco ou Edge Functions; a configuração requer infraestrutura/segredos do projeto e não foi ativada nesta etapa. Referência: https://supabase.com/docs/guides/cron.
+### Comunicados estruturados na fila editorial — 07/12/2026
+
+- O formulário editorial passou a oferecer campos próprios para comunicados: público-alvo, prioridade, validade e local/setor, além do texto principal.
+- Os metadados são armazenados no payload JSONB da fila existente; a listagem apresenta esses detalhes e valida a presença do texto e a validade informada.
+- O módulo cobre a preparação e revisão interna do comunicado. Não equivale ainda a um sistema de comunicados publicados/notificados aos destinatários: não existe entidade pública própria, envio de notificações nem expiração automática implementados nesta etapa.
+- O armazenamento continua protegido pelas políticas RLS existentes da fila editorial; nenhuma tabela, policy ou dado do Supabase foi alterado.
