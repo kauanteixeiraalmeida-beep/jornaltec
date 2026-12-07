@@ -145,3 +145,10 @@ A revisão de código e banco foi feita sem publicar a aplicação e sem alterar
 - A função jornatec_mark_due_editorial_items_published apenas altera status de itens cujo horário venceu e exige execução com service_role. A consulta ao catálogo não encontrou a tabela cron.job no projeto; não foi identificada rotina cron ativa para executá-la.
 - A interface administrativa foi ajustada para usar “Concluir etapa”, “Concluído na fila” e “Registrar horário”, com aviso de que a fila é interna e não publica automaticamente no portal. O texto de agendamento também informa que a rotina de servidor ainda não está configurada.
 - Não foi alterada nenhuma função, política ou dado no Supabase. A integração de publicação da fila com documents e a rotina de agendamento continuam pendentes de implementação e validação.
+### Ajustes adicionais de agendamento — 07/12/2026
+
+- O agendamento da fila agora valida o formato local AAAA-MM-DD HH:MM, rejeita datas inválidas/passadas e converte o horário local para ISO antes de chamar a função do banco.
+- Se a transição falhar, o botão volta a ficar habilitado para permitir nova tentativa.
+- Os cartões da fila exibem a data/hora registrada em scheduled_at.
+- O painel geral usa “Horário registrado” e “Concluídos na fila” em vez de “Agendados” e “Publicados”, para não confundir estados internos com publicação pública.
+- A rotina automática permanece não configurada. A documentação oficial do Supabase confirma que Cron depende de pg_cron e pode chamar funções do banco ou Edge Functions; a configuração requer infraestrutura/segredos do projeto e não foi ativada nesta etapa. Referência: https://supabase.com/docs/guides/cron.
