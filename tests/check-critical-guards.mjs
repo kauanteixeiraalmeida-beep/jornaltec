@@ -134,6 +134,13 @@ assert.ok(editorialQueue.includes("Concluído na fila"), "A etapa interna não d
 assert.ok(editorialQueue.includes("não cria uma publicação em <code>documents</code>"), "A interface deve explicar que concluir a fila não cria documento público.");
 assert.ok(editorialQueue.includes("a rotina automática do servidor ainda não está configurada"), "A interface deve informar que o agendamento automático não está ativo.");
 assert.ok(editorialQueue.includes(">Concluir etapa</button>") && editorialQueue.includes(">Registrar horário</button>"), "As ações devem descrever o que realmente fazem.");
+assert.ok(editorialQueue.includes("Horário registrado:") && editorialQueue.includes("r.scheduled_at"), "A fila deve mostrar a data/hora registrada para cada item agendado.");
+assert.ok(html.includes("Concluídos na fila") && html.includes("Horário registrado"), "O painel geral não deve chamar os status internos de publicações públicas.");
+const editorialActionHandler = functionBody(html, "async function jtaHandleAdminAction(target){");
+assert.ok(editorialActionHandler.includes("match(/^(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}):(\\d{2})$/)"), "O agendamento deve validar o formato de data/hora local.");
+assert.ok(editorialActionHandler.includes("localDate.getTime()<=Date.now()"), "O agendamento deve rejeitar datas passadas.");
+assert.ok(editorialActionHandler.includes("target.disabled=false;throw error"), "A ação deve reabilitar o botão quando o salvamento falhar.");
+
 
 assert.ok(html.includes("fields.style.display=show?'grid':'none'"), "Os campos de entrevista devem aparecer somente quando o tipo Entrevista for selecionado.");
 const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const form=e.target.closest('[data-jta-queue-create]')");
