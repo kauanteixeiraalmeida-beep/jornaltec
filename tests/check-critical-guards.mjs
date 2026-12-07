@@ -123,7 +123,7 @@ assert.ok(html.includes("jtaLoadGenericTable(host,'categories'"), "A busca deve 
 assert.ok(html.includes("jtaLoadGenericTable(host,'documents'"), "A busca deve atualizar a listagem de arquivos.");
 
 
-const editorialQueue = functionBody(html, "async function jtaLoadQueue(host, statusFilter){");
+const editorialQueue = functionBody(html, "async function jtaLoadQueue(host, statusFilter, contentTypeFilter){");
 assert.ok(editorialQueue.includes('data-jta-interview-fields'), "O fluxo editorial deve apresentar campos próprios para entrevistas.");
 assert.ok(editorialQueue.includes('name="interviewee"') && editorialQueue.includes('name="interviewer"'), "A entrevista deve registrar entrevistado e entrevistador.");
 assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista deve armazenar perguntas e respostas estruturadas.");
