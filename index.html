@@ -3003,10 +3003,22 @@ async function cats(){
   return (data||[]).map(x=>x.name);
 }
 async function setCats(a){
+  if(!me)throw new Error("Sessão expirada. Entre novamente.");
+  const desired=[...new Set((Array.isArray(a)?a:[]).map(name=>String(name||"").trim()).filter(Boolean))];
   const sb=await requireSB();
-  const del=await sb.from("categories").delete().eq("owner_id",me);
-  if(del.error)throw del.error;
-  if(a.length){const ins=await sb.from("categories").insert(a.map(name=>({owner_id:me,name})));if(ins.error)throw ins.error}
+  const {data:existing,error:readError}=await sb.from("categories").select("id,name").eq("owner_id",me);
+  if(readError)throw readError;
+  const current=existing||[],desiredNames=new Set(desired),currentNames=new Set(current.map(row=>row.name));
+  const removeIds=current.filter(row=>!desiredNames.has(row.name)).map(row=>row.id);
+  if(removeIds.length){
+    const del=await sb.from("categories").delete().eq("owner_id",me).in("id",removeIds);
+    if(del.error)throw del.error;
+  }
+  const additions=desired.filter(name=>!currentNames.has(name));
+  if(additions.length){
+    const ins=await sb.from("categories").insert(additions.map(name=>({owner_id:me,name})));
+    if(ins.error)throw ins.error;
+  }
 }
 
 let presentingEventId=null;
