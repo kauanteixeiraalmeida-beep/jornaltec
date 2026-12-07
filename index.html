@@ -1841,8 +1841,8 @@ html,body{width:100%!important;min-width:0!important;margin:0!important;padding:
     <div class="jt-public-section-head"><div><span>AGORA NO JORNAL</span><h2>Últimas notícias</h2><p>Publicações recentes da equipe, abertas a todos os leitores.</p></div><span class="jt-public-count" id="public-latest-count">Carregando…</span></div>
     <div id="public-latest-list" class="jt-public-grid jt-public-news-grid"><div class="jt-public-empty">Carregando notícias…</div></div>
   </section>
-  <section id="public-interviews-section" aria-label="Entrevistas e reportagens em vídeo" style="margin:0 0 42px">
-    <div class="jt-public-section-head"><div><span>JORNALTEC EM VÍDEO</span><h2>Entrevistas e reportagens</h2><p>Assista aos vídeos publicados pela equipe do JornalTec.</p></div><span class="jt-public-count" id="public-interview-count">Carregando…</span></div>
+  <section id="public-interviews-section" aria-label="Vídeos e reportagens" style="margin:0 0 42px">
+    <div class="jt-public-section-head"><div><span>JORNALTEC EM VÍDEO</span><h2>Vídeos e reportagens</h2><p>Assista aos vídeos publicados pela equipe do JornalTec.</p></div><span class="jt-public-count" id="public-interview-count">Carregando…</span></div>
     <div id="public-interview-list" class="jt-public-grid"><div class="jt-public-empty">Carregando vídeos…</div></div>
   </section>
   <div class="jt-public-bottom-grid">
@@ -1860,7 +1860,7 @@ html,body{width:100%!important;min-width:0!important;margin:0!important;padding:
         <div class="jt-archive-filters" role="group" aria-label="Filtrar arquivos">
           <button type="button" data-archive-filter="all" class="active">Tudo</button>
           <button type="button" data-archive-filter="journal">Jornais</button>
-          <button type="button" data-archive-filter="video">Entrevistas e vídeos</button>
+          <button type="button" data-archive-filter="video">Vídeos</button>
           <button type="button" data-archive-filter="audio">Áudios</button>
         </div>
       </div>
@@ -2300,7 +2300,7 @@ function markPublicCardThumbnailError(d,error){const el=document.querySelector(`
 function renderPublicInterviewCards(rows){
  const host=$('public-interview-list'),count=$('public-interview-count');if(!host||!count)return;
  const videos=(rows||[]).filter(d=>publicFileKind(d)==='video');count.textContent=videos.length+(videos.length===1?' vídeo':' vídeos');
- if(!videos.length){host.innerHTML='<div class="jt-public-empty">As entrevistas e reportagens em vídeo aparecerão aqui quando forem publicadas.</div>';return;}
+ if(!videos.length){host.innerHTML='<div class="jt-public-empty">Os vídeos e reportagens aparecerão aqui quando forem publicados.</div>';return;}
  host.innerHTML=videos.map(d=>`<article class="jt-public-card"><div class="jt-public-card-thumb" data-public-interview-thumb="${esc(d.id)}"><div class="jt-public-thumb-placeholder"><span>▶</span><small>Carregando vídeo…</small></div></div><div class="jt-public-card-content"><span class="jt-public-card-tag">${esc(d.section||'Entrevista / reportagem')}</span><h3>${esc(d.title)}</h3><p>${new Date(d.date).toLocaleDateString('pt-BR')}</p><div class="acts"><button class="btn" type="button" data-public-preview="${esc(d.id)}">Assistir vídeo</button>${me&&(currentAccessLevel===0||currentAccessLevel===4)?`<button class="btn jt-archive-delete" type="button" data-act="del" data-id="${esc(d.id)}">Excluir</button>`:''}</div></div></article>`).join('');
  for(const d of videos){publicBlob(d).then(url=>{const el=host.querySelector(`[data-public-interview-thumb="${CSS.escape(String(d.id))}"]`);if(el)el.innerHTML=`<video src="${url}" muted playsinline preload="metadata"></video><span class="jt-public-thumb-play">▶</span>`}).catch(err=>{const el=host.querySelector(`[data-public-interview-thumb="${CSS.escape(String(d.id))}"]`);if(el)el.innerHTML='<div class="jt-public-thumb-placeholder"><span>▶</span><small>Vídeo indisponível</small></div>';console.warn('Prévia do vídeo indisponível:',err)});}
 }
@@ -2313,7 +2313,7 @@ function renderDedicatedArchive(){
  const count=$('jt-archive-count');if(count)count.textContent=filtered.length+(filtered.length===1?' arquivo':' arquivos');
  const canDelete=!!me&&(currentAccessLevel===0||currentAccessLevel===4);
  if(!filtered.length){host.innerHTML='<div class="jt-public-empty">Nenhum arquivo encontrado para este filtro.</div>';return;}
- host.innerHTML=filtered.map(d=>{const k=publicFileKind(d),kindLabel=k==='video'?'ENTREVISTA / VÍDEO':k==='audio'?'ÁUDIO':'JORNAL / PUBLICAÇÃO',date=d.date?new Date(d.date).toLocaleDateString('pt-BR'):'',mark=k==='pdf'?'PDF':k==='video'?'▶':k==='audio'?'♫':k==='image'?'IMG':'JT';return `<article class="jt-archive-item" data-archive-item="${esc(d.id)}"><div class="jt-archive-item-preview" data-archive-thumb="${esc(d.id)}"><span class="jt-archive-filemark">${mark}</span></div><div class="jt-archive-item-content"><small>${kindLabel} · ${esc(d.section||'Geral')}</small><h3>${esc(d.title||d.name||'Arquivo sem título')}</h3><p>${date}${d.size?' · '+size(Number(d.size)):''}</p><div class="jt-archive-item-actions"><button type="button" class="btn jt-archive-read" data-public-preview="${esc(d.id)}">${k==='video'?'▶ Assistir vídeo':k==='audio'?'♫ Ouvir áudio':'Ler publicação'}</button><button type="button" class="btn ghost" data-archive-download="${esc(d.id)}">↓ Baixar arquivo</button>${canDelete?`<button type="button" class="btn jt-archive-delete" data-archive-delete="${esc(d.id)}">Excluir</button>`:''}</div></div></article>`}).join('');
+ host.innerHTML=filtered.map(d=>{const k=publicFileKind(d),kindLabel=k==='video'?'VÍDEO':k==='audio'?'ÁUDIO':'JORNAL / PUBLICAÇÃO',date=d.date?new Date(d.date).toLocaleDateString('pt-BR'):'',mark=k==='pdf'?'PDF':k==='video'?'▶':k==='audio'?'♫':k==='image'?'IMG':'JT';return `<article class="jt-archive-item" data-archive-item="${esc(d.id)}"><div class="jt-archive-item-preview" data-archive-thumb="${esc(d.id)}"><span class="jt-archive-filemark">${mark}</span></div><div class="jt-archive-item-content"><small>${kindLabel} · ${esc(d.section||'Geral')}</small><h3>${esc(d.title||d.name||'Arquivo sem título')}</h3><p>${date}${d.size?' · '+size(Number(d.size)):''}</p><div class="jt-archive-item-actions"><button type="button" class="btn jt-archive-read" data-public-preview="${esc(d.id)}">${k==='video'?'▶ Assistir vídeo':k==='audio'?'♫ Ouvir áudio':'Ler publicação'}</button><button type="button" class="btn ghost" data-archive-download="${esc(d.id)}">↓ Baixar arquivo</button>${canDelete?`<button type="button" class="btn jt-archive-delete" data-archive-delete="${esc(d.id)}">Excluir</button>`:''}</div></div></article>`}).join('');
  for(const d of filtered){publicBlob(d).then(url=>{const el=host.querySelector(`[data-archive-thumb="${CSS.escape(String(d.id))}"]`);if(!el)return;const k=publicFileKind(d);if(k==='image')el.innerHTML=`<img src="${url}" alt="Capa de ${esc(d.title)}" loading="lazy">`;else if(k==='video')el.innerHTML=`<video src="${url}" muted playsinline preload="metadata"></video>`;else if(k==='audio')el.innerHTML='<span class="jt-archive-filemark">♫</span>';else if(k==='pdf')el.innerHTML=`<iframe title="Prévia de ${esc(d.title)}" src="${url}#toolbar=0&navpanes=0&view=FitH" loading="lazy"></iframe>`;}).catch(err=>{const el=host.querySelector(`[data-archive-thumb="${CSS.escape(String(d.id))}"]`);if(el)el.innerHTML='<span class="jt-archive-filemark">JT</span>';console.warn('Prévia do arquivo indisponível:',err)});}
 }
 function openDedicatedArchive(){
