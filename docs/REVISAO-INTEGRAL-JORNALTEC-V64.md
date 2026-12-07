@@ -129,3 +129,13 @@ O administrador ainda não tem uma tela que liste objetos reais desses buckets. 
 ## Limites desta auditoria
 
 A revisão de código e banco foi feita sem publicar a aplicação e sem alterar dados ou políticas. Os workflows do GitHub validam sintaxe, guardas críticas e build; isso não substitui teste end-to-end no navegador nem validação visual em dispositivos reais.
+## Atualização de implementação — 07/12/2026
+
+- A fila editorial existente foi confirmada como armazenamento real no Supabase (jornatec_editorial_queue, com payload JSONB e políticas RLS).
+- O formulário da fila agora oferece um fluxo estruturado para entrevistas: entrevistado, identificação/função, entrevistador, data e perguntas/respostas, além do texto de apresentação.
+- O formulário valida entrevistado e perguntas/respostas antes de salvar. Os campos específicos só aparecem quando o tipo “Entrevista” é selecionado.
+- Os dados estruturados são gravados no payload JSONB do próprio item editorial, preservando o modelo de permissões já existente: leitura pela equipe editorial autorizada e pelo autor do item. Não foi criada uma tabela nova nem alterada nenhuma política.
+- A listagem da fila mostra os dados principais da entrevista e apresenta os tipos de conteúdo com rótulos em português.
+- Limite importante: isso implementa a produção e revisão do rascunho de entrevista; ainda não cria uma entidade pública independente de entrevista nem publica automaticamente a entrevista no portal. A biblioteca pública continua sendo baseada em documents.
+- Planilhas: não foi encontrada tabela spreadsheets no schema público. A criação de um módulo persistente exige desenho e migração próprios, permissões RLS e concessão explícita de acesso à Data API; não será simulada com localStorage nem misturada à fila editorial.
+- Validação automatizada: o workflow do commit 93fb9bfc48310e29bbf4bc71c54a5446ddfa0c3b concluiu com sucesso. O commit subsequente adicionou a verificação dos rótulos de tipo em português e aguarda seu próprio workflow.
