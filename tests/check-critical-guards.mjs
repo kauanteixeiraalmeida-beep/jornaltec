@@ -162,7 +162,7 @@ const queueSubmit = html.slice(queueSubmitStart, queueSubmitEnd);
 assert.ok(queueSubmit.includes("interviewee:String(fd.get('interviewee')||'').trim()"), "O formulário deve persistir a pessoa entrevistada.");
 assert.ok(queueSubmit.includes("questions:String(fd.get('interview_questions')||'').trim()"), "O formulário deve persistir perguntas e respostas.");
 assert.ok(queueSubmit.includes("content_type==='interview'&&(!interview.interviewee||!interview.questions)"), "Entrevistas precisam validar entrevistado e conteúdo antes do salvamento.");
-assert.ok(queueSubmit.includes("payload={body,summary,...(interview?{interview}: {})}"), "Os dados estruturados devem ser persistidos no payload JSONB da fila, sem criar armazenamento local.");
+assert.ok(queueSubmit.includes("payload={body,summary,...(interview?{interview}:{})}"), "Os dados estruturados devem ser persistidos no payload JSONB da fila, sem criar armazenamento local.");
 assert.ok(queueSubmit.includes("announcement=content_type==='announcement'"), "O formulário deve coletar os metadados de comunicado.");
 assert.ok(queueSubmit.includes("announcement_audience") && queueSubmit.includes("announcement_priority"), "O comunicado deve persistir público-alvo e prioridade.");
 assert.ok(queueSubmit.includes("announcement_valid_until") && queueSubmit.includes("announcement_location"), "O comunicado deve persistir validade e local/setor.");
