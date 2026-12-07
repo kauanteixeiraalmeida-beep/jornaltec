@@ -158,3 +158,4 @@ A revisão de código e banco foi feita sem publicar a aplicação e sem alterar
 - Os metadados são armazenados no payload JSONB da fila existente; a listagem apresenta esses detalhes e valida a presença do texto e a validade informada.
 - O módulo cobre a preparação e revisão interna do comunicado. Não equivale ainda a um sistema de comunicados publicados/notificados aos destinatários: não existe entidade pública própria, envio de notificações nem expiração automática implementados nesta etapa.
 - O armazenamento continua protegido pelas políticas RLS existentes da fila editorial; nenhuma tabela, policy ou dado do Supabase foi alterado.
+- A rota administrativa “Comunicados” agora abre diretamente a fila editorial filtrada por content_type=announcement; o formulário nessa rota cria apenas comunicados, e a contagem/filtros por status consideram somente esse tipo. Continua sendo fluxo de rascunho/revisão, sem distribuição pública ou notificações automáticas.
