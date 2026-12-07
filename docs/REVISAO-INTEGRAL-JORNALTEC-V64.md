@@ -7,7 +7,7 @@
 
 ## Resultado executivo
 
-A área administrativa tem 28 páginas no menu. O roteador atual conecta diretamente 10 destinos a telas específicas (dashboard, saúde, fluxo/aprovação/agendamento, auditoria, lixeira, conteúdo publicado, eventos, comentários, categorias, mídia e versões; algumas compartilham a mesma implementação). As demais páginas caem em uma tela genérica que informa que a função ainda não está conectada.
+A área administrativa tem 28 páginas no menu. O roteador atual tem ramificações específicas para 16 das 28 páginas (algumas compartilham a mesma implementação, como fluxo, aprovação e agendamento). As outras 12 caem em uma tela genérica que informa que a função ainda não está conectada.
 
 O projeto Supabase consultado tem 20 tabelas públicas e RLS habilitado nas tabelas listadas. Existem quatro buckets privados de Storage: `docs`, `documento`, `documents` e `jornatec-chat`. Isso é uma base real, mas ainda não corresponde a todos os módulos prometidos na interface.
 
@@ -65,7 +65,7 @@ Buckets existentes, todos privados:
 - `documents`
 - `jornatec-chat`
 
-O administrador ainda não tem uma tela que liste objetos reais desses buckets. Não implementar exclusão de arquivos com base apenas em registros da tabela `documents`: é necessário validar bucket, caminho, referências e políticas antes de apagar.
+O administrador ainda não tem uma tela que liste objetos reais desses buckets. A área de entrevistas do portal deriva os vídeos dos registros da tabela `documents` com tipo de arquivo de vídeo; não existe uma tabela dedicada a entrevistas com participantes, perguntas, transcrição ou metadados editoriais. Não implementar exclusão de arquivos com base apenas em registros da tabela `documents`: é necessário validar bucket, caminho, referências e políticas antes de apagar. A função atual `rm()` remove o objeto do bucket `documents` antes de excluir a linha em `documents`; se a exclusão da linha falhar depois, o registro pode continuar visível no banco, mas o arquivo já terá sido removido. Esse fluxo precisa de uma estratégia de exclusão/recuperação em duas etapas antes de ser ampliado.
 
 ### Regras RLS verificadas
 
