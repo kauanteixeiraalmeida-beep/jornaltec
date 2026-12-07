@@ -129,6 +129,10 @@ assert.ok(editorialQueue.includes('name="interviewee"') && editorialQueue.includ
 assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista deve armazenar perguntas e respostas estruturadas.");
 assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila deve recuperar os metadados de entrevista salvos no JSONB.");
 assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
+assert.ok(editorialQueue.includes("data-jta-announcement-fields"), "O fluxo editorial deve ter campos específicos para comunicados.");
+assert.ok(editorialQueue.includes("announcementDetails") && editorialQueue.includes("announcement.audience"), "A fila deve exibir público-alvo e dados do comunicado.");
+assert.ok(editorialQueue.includes("announcement.valid_until") && editorialQueue.includes("announcement.priority"), "O comunicado deve exibir validade e prioridade quando informadas.");
+
 assert.ok(editorialQueue.includes("typeLabel={article:'Notícia / matéria',interview:'Entrevista'"), "Os tipos editoriais devem aparecer com nomes claros em português.");
 assert.ok(editorialQueue.includes("Concluído na fila"), "A etapa interna não deve ser apresentada como publicação pública.");
 assert.ok(editorialQueue.includes("não cria uma publicação em <code>documents</code>"), "A interface deve explicar que concluir a fila não cria documento público.");
@@ -151,4 +155,9 @@ assert.ok(queueSubmit.includes("interviewee:String(fd.get('interviewee')||'').tr
 assert.ok(queueSubmit.includes("questions:String(fd.get('interview_questions')||'').trim()"), "O formulário deve persistir perguntas e respostas.");
 assert.ok(queueSubmit.includes("content_type==='interview'&&(!interview.interviewee||!interview.questions)"), "Entrevistas precisam validar entrevistado e conteúdo antes do salvamento.");
 assert.ok(queueSubmit.includes("payload={body,summary,...(interview?{interview}: {})}"), "Os dados estruturados devem ser persistidos no payload JSONB da fila, sem criar armazenamento local.");
+assert.ok(queueSubmit.includes("announcement=content_type==='announcement'"), "O formulário deve coletar os metadados de comunicado.");
+assert.ok(queueSubmit.includes("announcement_audience") && queueSubmit.includes("announcement_priority"), "O comunicado deve persistir público-alvo e prioridade.");
+assert.ok(queueSubmit.includes("announcement_valid_until") && queueSubmit.includes("announcement_location"), "O comunicado deve persistir validade e local/setor.");
+assert.ok(queueSubmit.includes("...(announcement?{announcement}:{})"), "Os metadados de comunicado devem ser persistidos no JSONB da fila.");
+
 console.log("OK: formulário estruturado de entrevistas integrado à fila editorial do Supabase.");
