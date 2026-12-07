@@ -98,10 +98,12 @@ assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
 console.log("OK: integração dos históricos administrativos e de cargos verificada.");
 
-assert.ok(html.includes("['author_name','Autor'],['body','Comentário']"), "A tela de comentários deve usar as colunas reais author_name e body.");
-assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar as colunas reais name e owner_id.");
-assert.ok(html.includes("Comentários recebidos"), "A tela deve identificar a consulta de comentários.");
-assert.ok(html.includes("author_email"), "A tela administrativa deve exibir o e-mail do autor quando disponível.");
-assert.ok(html.includes("data-jta-generic-search"), "As tabelas administrativas devem oferecer busca nos campos exibidos.");
-assert.ok(html.includes("Categorias cadastradas"), "A tela deve identificar corretamente a consulta de categorias.");
-console.log("OK: campos reais das telas de comentários e categorias verificados.");
+assert.ok(html.includes("['author_name','Autor'],['author_email','E-mail'],['body','Comentário']"), "A tela de comentários deve usar os campos reais de autoria e conteúdo.");
+assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar os campos reais name e owner_id.");
+assert.ok(html.includes("Comentários recebidos") && html.includes("Categorias cadastradas"), "As telas devem identificar corretamente as seções.");
+assert.ok(html.includes("data-jta-generic-search"), "As tabelas administrativas devem oferecer busca.");
+assert.ok(html.includes("const genericSearch=e.target.closest('[data-jta-generic-search]')"), "O botão de busca deve estar conectado ao manipulador de eventos.");
+assert.ok(html.includes("jtaLoadGenericTable(host,'comments'"), "A busca deve atualizar a listagem de comentários.");
+assert.ok(html.includes("jtaLoadGenericTable(host,'categories'"), "A busca deve atualizar a listagem de categorias.");
+assert.ok(html.includes("jtaLoadGenericTable(host,'documents'"), "A busca deve atualizar a listagem de arquivos.");
+
