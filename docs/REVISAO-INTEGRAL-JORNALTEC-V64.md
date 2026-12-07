@@ -139,3 +139,9 @@ A revisão de código e banco foi feita sem publicar a aplicação e sem alterar
 - Limite importante: isso implementa a produção e revisão do rascunho de entrevista; ainda não cria uma entidade pública independente de entrevista nem publica automaticamente a entrevista no portal. A biblioteca pública continua sendo baseada em documents.
 - Planilhas: não foi encontrada tabela spreadsheets no schema público. A criação de um módulo persistente exige desenho e migração próprios, permissões RLS e concessão explícita de acesso à Data API; não será simulada com localStorage nem misturada à fila editorial.
 - Validação automatizada: o workflow do commit 93fb9bfc48310e29bbf4bc71c54a5446ddfa0c3b concluiu com sucesso. O commit subsequente adicionou a verificação dos rótulos de tipo em português e aguarda seu próprio workflow.
+### Verificação adicional do fluxo editorial e agendamento — 07/12/2026
+
+- A função jornatec_transition_editorial_item altera status e datas da fila e grava auditoria, mas não cria uma linha em documents. Portanto, concluir a etapa editorial não equivale a publicar no portal.
+- A função jornatec_mark_due_editorial_items_published apenas altera status de itens cujo horário venceu e exige execução com service_role. A consulta ao catálogo não encontrou a tabela cron.job no projeto; não foi identificada rotina cron ativa para executá-la.
+- A interface administrativa foi ajustada para usar “Concluir etapa”, “Concluído na fila” e “Registrar horário”, com aviso de que a fila é interna e não publica automaticamente no portal. O texto de agendamento também informa que a rotina de servidor ainda não está configurada.
+- Não foi alterada nenhuma função, política ou dado no Supabase. A integração de publicação da fila com documents e a rotina de agendamento continuam pendentes de implementação e validação.
