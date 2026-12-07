@@ -129,6 +129,7 @@ assert.ok(editorialQueue.includes('name="interviewee"') && editorialQueue.includ
 assert.ok(editorialQueue.includes('name="interview_questions"'), "A entrevista deve armazenar perguntas e respostas estruturadas.");
 assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila deve recuperar os metadados de entrevista salvos no JSONB.");
 assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
+assert.ok(editorialQueue.includes("typeLabel={article:'Notícia / matéria',interview:'Entrevista'"), "Os tipos editoriais devem aparecer com nomes claros em português.");
 assert.ok(html.includes("fields.style.display=show?'grid':'none'"), "Os campos de entrevista devem aparecer somente quando o tipo Entrevista for selecionado.");
 const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const form=e.target.closest('[data-jta-queue-create]')");
 const queueSubmitEnd = html.indexOf("root.addEventListener('click'", queueSubmitStart);
