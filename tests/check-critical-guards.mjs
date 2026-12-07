@@ -131,6 +131,7 @@ assert.ok(editorialQueue.includes("interview=r.payload?.interview||{}"), "A fila
 assert.ok(editorialQueue.includes("interview.interviewee") && editorialQueue.includes("interview.questions"), "A fila deve exibir os dados principais da entrevista.");
 assert.ok(editorialQueue.includes("data-jta-announcement-fields"), "O fluxo editorial deve ter campos específicos para comunicados.");
 assert.ok(editorialQueue.includes("contentTypeFilter==='announcement'"), "A tela de comunicados deve restringir o formulário a esse tipo de conteúdo.");
+assert.ok(editorialQueue.includes("data-jta-announcement-fields ${contentTypeFilter==='announcement'?'':'hidden'}") && editorialQueue.includes("contentTypeFilter==='announcement'?'display:grid;':''"), "Os campos do comunicado devem iniciar visíveis na rota específica de comunicados.");
 assert.ok(editorialQueue.includes("const scopedRows=contentTypeFilter?rows.filter(r=>r.content_type===contentTypeFilter):rows"), "A fila deve filtrar os itens pelo tipo selecionado.");
 assert.ok(editorialQueue.includes("if(contentTypeFilter===undefined&&window.jtAdminCurrentPage==='announcements')contentTypeFilter='announcement'"), "A fila deve preservar o filtro de comunicados após salvar ou mudar o status.");
 
