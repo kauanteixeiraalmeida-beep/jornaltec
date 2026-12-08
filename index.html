@@ -4193,9 +4193,11 @@ async function loadAdminTeam(host){
    host.innerHTML='<article class="jta-card"><h3>Equipe e turmas</h3><p>A consulta consolidada de integrantes usa a RPC protegida jornatec_list_user_roles, atualmente restrita ao Criador. Nenhum dado pessoal será exposto por uma consulta alternativa.</p></article>';
    return;
   }
-  const users=window.jtaAdminService
-   ? await window.jtaAdminService.listUsers()
-   : await (async()=>{const {data,error}=await supabaseClient.rpc('jornatec_list_user_roles');if(error)throw error;return Array.isArray(data)?data:[];})();
+  const users=window.jtaPeopleController
+   ? await window.jtaPeopleController.listUsers()
+   : window.jtaAdminService
+    ? await window.jtaAdminService.listUsers()
+    : await (async()=>{const {data,error}=await supabaseClient.rpc('jornatec_list_user_roles');if(error)throw error;return Array.isArray(data)?data:[];})();
   const roleNames=window.jtaAdminService?.roleNames||{0:'Criador',1:'Beta tester',2:'Direção',3:'Coordenação e professores autorizados',4:'Criadores de jornais e publicadores',5:'Leitores'};
   const groups=[0,1,2,3,4,5].map(n=>({level:n,name:roleNames[n],users:users.filter(u=>Number(u.level)===n)}));
   const cards=groups.filter(g=>g.users.length).map(g=>`<article class="jta-card" style="min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div><span style="font-size:10px;letter-spacing:1px;color:#71869a;font-weight:800">NÍVEL ${g.level}</span><h3 style="margin:3px 0 0">${adminEscape(g.name)}</h3></div><strong style="font-size:22px;color:#214c6d">${g.users.length}</strong></div><div style="display:grid;gap:8px">${g.users.map(u=>`<div style="padding:10px 11px;border:1px solid #e6edf2;border-radius:9px;min-width:0"><strong style="display:block;overflow-wrap:anywhere">${adminEscape(u.display_name||u.username||u.email||u.user_id)}</strong><small style="display:block;color:#718296;margin-top:3px;overflow-wrap:anywhere">${adminEscape(u.email||'E-mail não informado')}</small></div>`).join('')}</div></article>`).join('');
