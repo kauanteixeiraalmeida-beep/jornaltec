@@ -32,6 +32,9 @@ jobs:
       - name: Verificar JavaScript embutido
         run: npm run check:syntax
 
+      - name: Testar contratos da Central Administrativa
+        run: npm run test:admin
+
       - name: Gerar build de produção
         run: npm run build
 
