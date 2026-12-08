@@ -9,12 +9,11 @@ window.jtaAdminService = createAdminService({
 
 window.jtaPeopleController = createPeopleController({
   service: window.jtaAdminService,
-  getAccessLevel: async () => {
-    const client = window.jtaGetSupabaseClient?.();
-    if (!client) throw new Error("Sessão do Supabase indisponível.");
-    const { data, error } = await client.rpc("jornatec_get_access_level");
-    if (error) throw error;
-    return data;
+  getAccessLevel: () => {
+    if (typeof window.fetchAccessLevel !== "function") {
+      throw new Error("Verificação de acesso da sessão indisponível.");
+    }
+    return window.fetchAccessLevel();
   },
 });
 
