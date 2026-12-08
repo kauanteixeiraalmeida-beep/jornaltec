@@ -6,6 +6,7 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 
 - Listagem de usuários por `jornatec_list_user_roles`.
 - Alteração de nível por `jornatec_assign_user_role` (nível 0 permanece reservado).
+- Controller de Pessoas e Acessos com verificação explícita do Criador antes de listar contas ou alterar cargos.
 - Consulta da fila em `jornatec_editorial_queue`.
 - Transição editorial por `jornatec_transition_editorial_item`.
 - Contagens reais das tabelas usadas no painel.
@@ -24,7 +25,6 @@ Esta camada foi adicionada de forma isolada e ainda **não substitui** os manipu
 
 ## Próximas etapas
 
-1. **Concluído nesta etapa:** testes de contrato com cliente Supabase simulado para contagens, fluxo, falhas de RLS, cargos, limites e transições editoriais. O comando `npm run test:admin` está incluído no CI.
-2. Migrar primeiro o Painel Geral para este serviço e comparar os números com a tela legada.
-3. Migrar Pessoas e Acessos, validando a restrição do Criador e o nível 0.
-4. Migrar a fila editorial e testar todas as transições permitidas no banco.
+1. **Concluído:** testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
+2. Painel Geral e Pessoas e Acessos usam a camada modular, mantendo fallback legado.
+3. Migrar a fila editorial e testar todas as transições permitidas no banco.
