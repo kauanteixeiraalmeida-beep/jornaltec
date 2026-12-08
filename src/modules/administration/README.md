@@ -24,7 +24,7 @@ Esta camada foi adicionada de forma isolada e ainda **não substitui** os manipu
 
 ## Próximas etapas
 
-1. Cobrir a camada com testes de contrato usando mocks do cliente Supabase.
+1. **Concluído nesta etapa:** testes de contrato com cliente Supabase simulado para contagens, fluxo, falhas de RLS, cargos, limites e transições editoriais. O comando `npm run test:admin` está incluído no CI.
 2. Migrar primeiro o Painel Geral para este serviço e comparar os números com a tela legada.
 3. Migrar Pessoas e Acessos, validando a restrição do Criador e o nível 0.
 4. Migrar a fila editorial e testar todas as transições permitidas no banco.
