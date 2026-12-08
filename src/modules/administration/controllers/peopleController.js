@@ -11,7 +11,8 @@ export function createPeopleController({ service, getAccessLevel }) {
   }
 
   async function assertCreator() {
-    const level = Number(await getAccessLevel());
+    const rawLevel = await getAccessLevel();
+    const level = rawLevel === null || rawLevel === undefined ? null : Number(rawLevel);
     if (level !== 0) {
       const error = new Error("A área Pessoas e Acessos é restrita ao Criador.");
       error.code = "JTA_CREATOR_ONLY";
