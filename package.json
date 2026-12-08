@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check:syntax": "node tests/check-inline-js.mjs && node tests/check-critical-guards.mjs"
+    "check:syntax": "node tests/check-inline-js.mjs && node tests/check-critical-guards.mjs",
+    "test:admin": "node --test tests/admin-service.test.mjs"
   },
   "devDependencies": {
     "vite": "^6.4.3"
