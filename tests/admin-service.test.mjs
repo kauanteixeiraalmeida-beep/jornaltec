@@ -31,6 +31,17 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
   };
 }
 
+test("listagem de usuários usa a RPC protegida e normaliza resposta vazia", async () => {
+  const client = createMockClient({ rpcResult: [{ user_id: "user-1", level: 4 }] });
+  const service = createAdminService({ getClient: () => client });
+  const users = await service.listUsers();
+  assert.deepEqual(users, [{ user_id: "user-1", level: 4 }]);
+  assert.deepEqual(client.calls[0], { type: "rpc", name: "jornatec_list_user_roles", args: undefined });
+
+  const emptyClient = createMockClient({ rpcResult: null });
+  assert.deepEqual(await createAdminService({ getClient: () => emptyClient }).listUsers(), []);
+});
+
 test("contagens do painel filtram documentos para conteúdo público", async () => {
   const client = createMockClient({ counts: { documents: 4, events: 2 } });
   const service = createAdminService({ getClient: () => client });
