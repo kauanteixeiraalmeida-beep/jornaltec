@@ -178,3 +178,14 @@ assert.ok(trashRestoreProposal.includes("v_level not in (0, 4)"), "A proposta da
 assert.ok(trashRestoreProposal.includes("v_item public.jornatec_editorial_queue"), "A proposta deve consultar e bloquear o item original antes de restaurar.");
 assert.ok(trashRestoreProposal.includes("restored_at is null") && trashRestoreProposal.includes("expires_at > now()"), "A proposta deve preservar expiração e restauração única.");
 console.log("OK: proposta de restauração da lixeira com verificação de propriedade.");
+
+const teamPage = functionBody(html, "async function loadAdminTeam(host){");
+assert.ok(teamPage.includes("supabaseClient.rpc('jornatec_list_user_roles')"), "A equipe deve usar a RPC protegida existente, sem expor perfis por consulta alternativa.");
+assert.ok(teamPage.includes("if(level!==0)"), "A listagem completa da equipe deve respeitar o acesso exclusivo do Criador à RPC.");
+assert.ok(teamPage.includes("groups=[0,1,2,3,4,5]"), "A equipe deve agrupar os integrantes pelos seis níveis existentes.");
+assert.ok(teamPage.includes("users.filter(u=>Number(u.level)===n)"), "Os grupos devem ser derivados dos níveis reais retornados pelo Supabase.");
+assert.ok(teamPage.includes("O banco atual não possui uma estrutura de turmas"), "A tela não deve fingir que o cadastro de turmas já existe.");
+assert.ok(html.includes("if(id==='teams'){loadAdminTeam(c);return;}"), "A rota Equipe e turmas deve abrir sua implementação própria.");
+assert.ok(html.includes("data-jta-team-refresh") && html.includes("loadAdminTeam($('jta-content'))"), "A equipe deve permitir atualizar os dados exibidos.");
+console.log("OK: equipe administrativa conectada à lista protegida de perfis e cargos.");
+
