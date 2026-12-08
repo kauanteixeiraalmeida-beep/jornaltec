@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createAdminService, EDITORIAL_STATUSES, ROLE_NAMES } from "../src/modules/administration/services/adminService.js";
+
+function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, errors = {} } = {}) {
+  const calls = [];
+  const resultFor = (table, selected) => {
+    if (errors[table]) return { data: null, count: null, error: { message: errors[table] } };
+    if (selected?.head) return { data: null, count: counts[table] ?? 0, error: null };
+    return { data: table === "jornatec_editorial_queue" ? rows : [], count: null, error: null };
+  };
+  const queryFor = (table) => {
+    const state = { table, selected: null, filters: [], orders: [], limit: null };
+    const query = {
+      select(columns, options) { state.selected = { columns, ...options }; return query; },
+      order(column, options) { state.orders.push([column, options]); return query; },
+      limit(value) { state.limit = value; return query; },
+      eq(column, value) { state.filters.push([column, value]); return query; },
+      then(resolve, reject) { return Promise.resolve(resultFor(table, state.selected)).then(resolve, reject); },
+    };
+    calls.push({ type: "query", state });
+    return query;
+  };
+  return {
+    calls,
+    from: queryFor,
+    rpc(name, args) {
+      calls.push({ type: "rpc", name, args });
+      return Promise.resolve({ data: rpcResult, error: null });
+    },
+  };
+}
+
+test("contagens do painel filtram documentos para conteúdo público", async () => {
+  const client = createMockClient({ counts: { documents: 4, events: 2 } });
+  const service = createAdminService({ getClient: () => client });
+  const counts = await service.getDashboardCounts();
+  const docsQuery = client.calls.find((call) => call.state?.table === "documents");
+  assert.deepEqual(docsQuery.state.filters, [["is_public", true]]);
+  assert.equal(counts.find((item) => item.table === "documents").count, 4);
+  assert.equal(counts.length, 6);
+});
+
+test("painel agrupa o fluxo editorial e preserva falha da fila", async () => {
+  const client = createMockClient({
+    rows: [{ id: "1", status: "review" }, { id: "2", status: "review" }, { id: "3", status: "published" }, { id: "4", status: "unknown" }],
+    counts: { documents: 3 },
+  });
+  const data = await createAdminService({ getClient: () => client }).getDashboardData();
+  assert.equal(data.flow.review, 2);
+  assert.equal(data.flow.published, 1);
+  assert.equal(data.flow.draft, 0);
+  assert.equal(data.queueOk, true);
+  assert.ok(Number.isFinite(Date.parse(data.generatedAt)));
+
+  const failedClient = createMockClient({ errors: { jornatec_editorial_queue: "RLS bloqueou a consulta" } });
+  const failed = await createAdminService({ getClient: () => failedClient }).getDashboardData();
+  assert.equal(failed.queueOk, false);
+  assert.equal(failed.queueError, "RLS bloqueou a consulta");
+});
+
+test("atribuição de cargo não permite promover alguém ao nível reservado 0", async () => {
+  const client = createMockClient();
+  const service = createAdminService({ getClient: () => client });
+  await assert.rejects(service.assignUserRole("user-1", 0), /reservado ao Criador/);
+  assert.equal(client.calls.length, 0);
+  await service.assignUserRole(" user-2 ", 5);
+  assert.deepEqual(client.calls[0], {
+    type: "rpc",
+    name: "jornatec_assign_user_role",
+    args: { p_user_id: "user-2", p_level: 5, p_role_name: ROLE_NAMES[5] },
+  });
+});
+
+test("transição editorial valida status, identificador e data de agendamento", async () => {
+  const client = createMockClient();
+  const service = createAdminService({ getClient: () => client });
+  await assert.rejects(service.transitionEditorialItem({ itemId: "", status: "review" }), /Identificador/);
+  await assert.rejects(service.transitionEditorialItem({ itemId: "item-1", status: "invalid" }), /Transição/);
+  await assert.rejects(service.transitionEditorialItem({ itemId: "item-1", status: "scheduled" }), /data do agendamento/);
+  await service.transitionEditorialItem({ itemId: " item-2 ", status: "review", note: "Revisado" });
+  assert.deepEqual(client.calls[0], {
+    type: "rpc",
+    name: "jornatec_transition_editorial_item",
+    args: { p_item_id: "item-2", p_new_status: "review", p_note: "Revisado", p_scheduled_at: null },
+  });
+  assert.ok(EDITORIAL_STATUSES.includes("published"));
+});
+
+test("fila limita volume e aplica filtros declarados", async () => {
+  const client = createMockClient({ rows: [{ id: "1" }] });
+  const service = createAdminService({ getClient: () => client });
+  const rows = await service.listEditorialQueue({ status: "review", contentType: "article", limit: 900 });
+  assert.equal(rows.length, 1);
+  const query = client.calls[0].state;
+  assert.equal(query.limit, 500);
+  assert.deepEqual(query.filters, [["status", "review"], ["content_type", "article"]]);
+});
