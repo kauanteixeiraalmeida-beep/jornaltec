@@ -26,5 +26,5 @@ Esta camada foi adicionada de forma isolada e ainda **não substitui** os manipu
 ## Próximas etapas
 
 1. **Concluído:** testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
-2. Painel Geral e Pessoas e Acessos usam a camada modular, mantendo fallback legado.
-3. Migrar a fila editorial e testar todas as transições permitidas no banco.
+2. Painel Geral, Pessoas e Acessos e fila editorial usam a camada modular, mantendo fallback legado.
+3. Validar as transições editoriais com uma conta real e migrar as próximas telas administrativas por etapas.
