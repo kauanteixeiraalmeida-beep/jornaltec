@@ -167,3 +167,9 @@ A revisão de código e banco foi feita sem publicar a aplicação e sem alterar
 - Foi identificado um problema concreto em jornatec_restore_editorial_from_trash(): nível 4 pode restaurar qualquer item da lixeira, sem verificar se é o autor. A função de mover para a lixeira já limita nível 4 aos próprios itens. Foi preparada uma proposta de correção que mantém nível 0 e limita nível 4 ao item cujo submitted_by corresponde a auth.uid(). Não aplicada ao Supabase.
 - Os Advisors também reportam proteção contra senhas vazadas desativada e múltiplas políticas permissivas de SELECT em documents, além de oportunidades de otimização de chamadas auth.uid() nas policies. São pontos pendentes; não foram alterados nesta etapa.
 - Proposta de correção: docs/PROPOSTA-RESTAURACAO-LIXEIRA-V64.md e sql/proposals/jornatec-restore-trash-owner-guard-v64.sql.
+
+## Atualização de implementação — 08/12/2026
+
+- **Equipe e turmas:** a rota administrativa deixou de cair no placeholder genérico. A tela consulta a RPC protegida `jornatec_list_user_roles`, disponível somente ao Criador, e agrupa as contas pelos níveis 0 a 5 efetivamente retornados pelo Supabase. Há atualização manual e estados de erro.
+- **Limite preservado:** o schema atual não contém entidade de turmas, séries ou salas vinculada aos perfis. A tela informa isso explicitamente; não cria atribuições fictícias nem tenta contornar a autorização da RPC com consultas diretas.
+- **Validação:** teste estático dedicado verifica uso da RPC, restrição ao Criador, agrupamento pelos níveis reais, honestidade sobre a ausência de turmas e atualização da lista. CI da branch `v64-foundation` concluído com sucesso no run [48055580129](https://github.com/kauanteixeiraalmeida-beep/jornaltec/actions/runs/48055580129).
