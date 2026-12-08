@@ -189,3 +189,15 @@ assert.ok(html.includes("if(id==='teams'){loadAdminTeam(c);return;}"), "A rota E
 assert.ok(html.includes("data-jta-team-refresh") && html.includes("loadAdminTeam($('jta-content'))"), "A equipe deve permitir atualizar os dados exibidos.");
 console.log("OK: equipe administrativa conectada à lista protegida de perfis e cargos.");
 
+const directorReport = functionBody(html, "async function jtaLoadDirectorReport(host){");
+assert.ok(directorReport.includes("select('id',{count:'exact',head:true})"), "O relatório deve usar contagens exatas do Supabase, não estimativas da amostra.");
+assert.ok(directorReport.includes("exactCount('documents',q=>q.eq('is_public',true))"), "O total de publicações deve contar apenas documentos públicos.");
+assert.ok(directorReport.includes("exactCount('events')"), "O relatório deve contar eventos diretamente no banco.");
+assert.ok(directorReport.includes("exactCount('jornatec_editorial_queue',q=>q.eq('status','review'))"), "O relatório deve contar itens em revisão com filtro no banco.");
+assert.ok(directorReport.includes("data-jta-director-refresh"), "O relatório deve permitir atualização manual.");
+assert.ok(directorReport.includes("não registra visualizações, visitantes únicos"), "O relatório deve declarar a ausência de métricas de audiência em vez de inventá-las.");
+assert.ok(html.includes("if(id==='director'){jtaLoadDirectorReport(c);return;}"), "A rota Relatório da direção deve abrir o relatório conectado.");
+assert.ok(html.includes("director:['Relatório da direção','Indicadores reais de publicações"), "A descrição da rota deve corresponder aos indicadores disponíveis.");
+console.log("OK: relatório da direção com contagens exatas e limites de audiência explícitos.");
+
+
