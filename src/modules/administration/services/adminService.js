@@ -63,6 +63,16 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
     roleNames: ROLE_NAMES,
     editorialStatuses: EDITORIAL_STATUSES,
 
+    async getCurrentAccessLevel() {
+      const level = await unwrap(getClient().rpc("jornatec_current_access_level"));
+      if (level === null || level === undefined) return null;
+      const parsed = Number(level);
+      if (!Number.isInteger(parsed) || parsed < 0 || parsed > 5) {
+        throw new Error("O Supabase retornou um nível de acesso inválido.");
+      }
+      return parsed;
+    },
+
     async listUsers() {
       const rows = await unwrap(getClient().rpc("jornatec_list_user_roles"));
       return Array.isArray(rows) ? rows : [];
