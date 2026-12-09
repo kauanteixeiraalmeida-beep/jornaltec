@@ -161,3 +161,16 @@ test("eventos administrativos consultam avisos e enquetes com opções em ordem 
     ["created_at", { ascending: false }],
   ]);
 });
+
+
+test("exclusão de evento delega à RPC existente e valida identificador", async () => {
+  const client = createMockClient({ rpcResult: true });
+  const service = createAdminService({ getClient: () => client });
+  assert.equal(await service.deleteEvent(" event-7 "), true);
+  assert.deepEqual(client.calls[0], {
+    type: "rpc",
+    name: "jornatec_delete_event",
+    args: { p_event_id: "event-7" },
+  });
+  await assert.rejects(service.deleteEvent(" "), /Evento inválido/);
+});
