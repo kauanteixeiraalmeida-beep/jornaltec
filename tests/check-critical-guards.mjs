@@ -87,8 +87,17 @@ assert.ok(adminUsers.includes("n<=5"), "A validação visual deve aceitar os ní
 assert.ok(adminUsers.includes("options=[1,2,3,4,5]"), "O seletor deve permitir atribuir o nível 5.");
 const saveRole = functionBody(html, "async function saveAdminUserRole(button){");
 assert.ok(saveRole.includes("[1,2,3,4,5].includes(level)"), "A gravação deve aceitar os níveis de 1 a 5, sem permitir atribuir o nível reservado 0.");
-assert.ok(html.includes("<th>5 Leitor</th>"), "A matriz de permissões deve apresentar a coluna do nível 5.");
-assert.ok(html.includes("<td>Publicar conteúdo</td>"), "A matriz deve explicitar a permissão de publicação.");
+const permissionMatrixStart = html.indexOf("async function jtaLoadPermissionMatrix(host){");
+const permissionMatrixEnd = html.indexOf("\\nasync function jtaLoadDirectorReport", permissionMatrixStart);
+assert.notEqual(permissionMatrixStart, -1, "Matriz de permissões não encontrada.");
+assert.notEqual(permissionMatrixEnd, -1, "Fim da matriz de permissões não encontrado.");
+const permissionMatrix = html.slice(permissionMatrixStart, permissionMatrixEnd);
+assert.ok(permissionMatrix.includes("jornatec_can_administer_editorial"), "A matriz deve identificar a RPC que confirma administração editorial.");
+assert.ok(permissionMatrix.includes("jornatec_can_review_editorial"), "A matriz deve identificar a RPC que confirma revisão editorial.");
+assert.ok(permissionMatrix.includes("jornatec_can_delete_editorial_content"), "A matriz deve identificar a RPC que confirma exclusão editorial.");
+assert.ok(permissionMatrix.includes("Publicar ou agendar conteúdo"), "A matriz deve explicitar que publicação e agendamento ainda não têm verificação específica.");
+assert.ok(permissionMatrix.includes("Não consultável"), "A matriz deve distinguir capacidades não expostas pela API de permissões negadas.");
+assert.ok(permissionMatrix.includes("não fornecem regras por cargo"), "A matriz não pode presumir permissões dos demais cargos.");
 console.log("OK: nível de leitor e matriz de permissões administrativa verificados.");
 
 const auditPage = functionBody(html, "async function jtaLoadAudit(host){");
