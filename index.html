@@ -4441,6 +4441,25 @@ async function jtaLoadDashboard(host){
  <article class="jta-card"><h3>Integridade dos serviços</h3><p>Consultas de disponibilidade e acesso às tabelas.</p><div style="margin-top:12px">${healthItems.map(x=>`<div class="jta-health-row"><span class="jta-status ${x.ok?'':'warn'}">${x.ok?'✓':'!'}</span><div><b>${x.label}</b><small>${x.ok?`${x.count} registro(s) disponíveis`:`Falha: ${adminEscape(x.error)}`}</small></div></div>`).join('')}</div><button class="jta-btn" data-jta-page="health" style="margin-top:12px">Abrir diagnóstico completo →</button></article></div>
  <div class="jta-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px"><article class="jta-card"><h3>✍️ Produção editorial</h3><p>Revise matérias, acompanhe aprovações e organize a publicação do jornal.</p><button class="jta-btn" data-jta-page="published" style="margin-top:14px">Gerenciar publicações</button></article><article class="jta-card"><h3>👥 Pessoas e permissões</h3><p>Consulte os cargos e confira o que cada nível pode fazer no sistema.</p><button class="jta-btn" data-jta-page="users" style="margin-top:14px">Gerenciar equipe</button><button class="jta-btn" data-jta-page="matrix" style="margin:14px 0 0 6px">Ver permissões</button></article><article class="jta-card"><h3>🛡️ Proteção e histórico</h3><p>Consulte registros administrativos, versões e itens enviados à lixeira.</p><button class="jta-btn" data-jta-page="audit" style="margin-top:14px">Abrir auditoria</button><button class="jta-btn" data-jta-page="trash" style="margin:14px 0 0 6px">Abrir lixeira</button></article></div>`;
 }
+async function jtaLoadPermissionMatrix(host){
+ host.innerHTML='<article class="jta-card"><h3>Matriz de permissões</h3><p>Consultando as permissões efetivas da sua conta no Supabase…</p></article>';
+ try{
+  const controller=window.jtaPeopleController;
+  if(!controller||typeof controller.getMyEditorialPermissions!=='function'||typeof controller.getMyAccess!=='function')throw new Error('O serviço de permissões não está disponível nesta sessão.');
+  const [permissions,access]=await Promise.all([controller.getMyEditorialPermissions(),controller.getMyAccess()]);
+  const role=access.roleName||'Cargo não atribuído';
+  const level=access.level===null?'Sem nível':String(access.level);
+  const rows=[
+   ['Administrar publicações',permissions.canAdminister],
+   ['Revisar e aprovar conteúdo',permissions.canReview],
+   ['Excluir conteúdo publicado',permissions.canDeletePublished],
+  ];
+  const status=value=>value?'<span class="jta-ok">✓ Permitido</span>':'<span>— Não permitido</span>';
+  host.innerHTML=`<article class="jta-card"><div class="jta-card-head"><div><h3>Permissões efetivas da conta</h3><p>Dados retornados pelas funções de autorização do Supabase para o usuário conectado.</p></div><span class="jta-tag">Nível ${adminEscape(level)}</span></div><p><b>Cargo:</b> ${adminEscape(role)}</p><table class="jta-table"><thead><tr><th>Capacidade</th><th>Sua conta</th><th>Origem</th></tr></thead><tbody>${rows.map(([label,allowed])=>`<tr><td>${label}</td><td>${status(allowed)}</td><td>RPC de autorização</td></tr>`).join('')}</tbody></table><p style="margin-top:14px;font-size:12px;color:#74849a">Esta tela mostra somente as permissões efetivas da conta atual. O banco ainda não fornece uma consulta confiável da matriz completa por cargo; por isso, não atribuí permissões presumidas aos outros níveis.</p><p style="font-size:12px;color:#74849a">Acesso administrativo geral, criação, edição de rascunhos e gerenciamento de cargos não são inferidos a partir do número do nível nesta matriz.</p></article>`;
+ }catch(error){
+  host.innerHTML=`<article class="jta-card"><h3>Matriz de permissões indisponível</h3><p>Não foi possível confirmar as permissões da conta. Por segurança, esta tela não presume autorizações.</p><p style="color:#9a3b43;font-size:12px">${adminEscape(error?.message||String(error))}</p></article>`;
+ }
+}
 async function jtaLoadDirectorReport(host){
  host.innerHTML='<article class="jta-card">Calculando indicadores institucionais no Supabase…</article>';
  try{
