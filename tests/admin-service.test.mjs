@@ -35,6 +35,19 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
   };
 }
 
+test("consulta do próprio nível usa a RPC de sessão e valida a resposta", async () => {
+  const client = createMockClient({ rpcResult: 3 });
+  const service = createAdminService({ getClient: () => client });
+  assert.equal(await service.getCurrentAccessLevel(), 3);
+  assert.deepEqual(client.calls[0], { type: "rpc", name: "jornatec_current_access_level", args: undefined });
+
+  const noRoleClient = createMockClient({ rpcResult: null });
+  assert.equal(await createAdminService({ getClient: () => noRoleClient }).getCurrentAccessLevel(), null);
+
+  const invalidClient = createMockClient({ rpcResult: 9 });
+  await assert.rejects(createAdminService({ getClient: () => invalidClient }).getCurrentAccessLevel(), /nível de acesso inválido/);
+});
+
 test("listagem de usuários usa a RPC protegida e normaliza resposta vazia", async () => {
   const client = createMockClient({ rpcResult: [{ user_id: "user-1", level: 4 }] });
   const service = createAdminService({ getClient: () => client });
