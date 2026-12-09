@@ -33,4 +33,4 @@ A migração é incremental: as telas ainda vivem no `index.html`, mas consultas
 3. Validar transições, snapshots e restauração com uma conta real; depois migrar as próximas telas administrativas por etapas.
 
 - Controller de publicações: listagem, atualização de metadados e controle de visibilidade, respeitando RLS do Supabase.
-- Controller de eventos: consulta de avisos e enquetes com opções e exclusão pela RPC protegida `jornatec_delete_event`; criação e votação continuam usando os fluxos legados já existentes.
+- Controller de eventos: consulta, criação de avisos/enquetes, registro de votos pela RPC `cast_event_vote` e exclusão pela RPC protegida `jornatec_delete_event`. A criação grava o evento e, para enquetes, as opções com posição explícita; as políticas RLS continuam sendo a autorização final.
