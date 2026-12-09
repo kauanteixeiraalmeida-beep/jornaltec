@@ -5,12 +5,25 @@ import { createPeopleController } from "../src/modules/administration/controller
 function setup({ level = 0, users = [] } = {}) {
   const calls = [];
   const service = {
+    roleNames: { 0: "Criador", 1: "Beta tester", 2: "Direção", 3: "Coordenação", 4: "Publicador", 5: "Leitor" },
+    async getCurrentAccessLevel() { calls.push(["getCurrentAccessLevel"]); return level; },
     async listUsers() { calls.push(["listUsers"]); return users; },
     async assignUserRole(userId, role) { calls.push(["assignUserRole", userId, role]); return { ok: true }; },
   };
   const controller = createPeopleController({ service, getAccessLevel: async () => level });
   return { controller, calls };
 }
+
+test("cada usuário pode consultar apenas o próprio nível de acesso", async () => {
+  const { controller, calls } = setup({ level: 3 });
+  assert.deepEqual(await controller.getMyAccess(), { level: 3, roleName: "Coordenação" });
+  assert.deepEqual(calls, [["getCurrentAccessLevel"]]);
+});
+
+test("conta sem cargo recebe nível nulo sem assumir permissões", async () => {
+  const { controller } = setup({ level: null });
+  assert.deepEqual(await controller.getMyAccess(), { level: null, roleName: null });
+});
 
 test("Criador pode listar usuários usando o serviço administrativo", async () => {
   const users = [{ user_id: "u1", level: 5 }];
@@ -38,5 +51,5 @@ test("atribuição de cargo exige Criador e delega ao serviço", async () => {
 
 test("controller valida dependências obrigatórias", () => {
   assert.throws(() => createPeopleController({ service: {}, getAccessLevel: async () => 0 }), /Serviço administrativo/);
-  assert.throws(() => createPeopleController({ service: { listUsers() {}, assignUserRole() {} } }), /verificação de acesso/);
+  assert.throws(() => createPeopleController({ service: { getCurrentAccessLevel() {}, listUsers() {}, assignUserRole() {} } }), /verificação de acesso/);
 });
