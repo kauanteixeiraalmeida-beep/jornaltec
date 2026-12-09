@@ -3,7 +3,7 @@
  * A criação e a votação continuam nos fluxos legados já conectados ao Supabase.
  */
 export function createEventsController({ service }) {
-  if (!service || typeof service.listEvents !== "function" || typeof service.deleteEvent !== "function") {
+  if (!service || typeof service.listEvents !== "function" || typeof service.deleteEvent !== "function" || typeof service.createEvent !== "function" || typeof service.castEventVote !== "function") {
     throw new TypeError("Serviço de eventos inválido.");
   }
   return Object.freeze({
@@ -12,6 +12,12 @@ export function createEventsController({ service }) {
     },
     remove(eventId) {
       return service.deleteEvent(eventId);
+    },
+    create(payload) {
+      return service.createEvent(payload);
+    },
+    vote(eventId, optionIndex) {
+      return service.castEventVote(eventId, optionIndex);
     },
   });
 }
