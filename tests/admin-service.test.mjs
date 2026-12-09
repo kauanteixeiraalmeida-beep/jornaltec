@@ -11,9 +11,10 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
     return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash", "events"].includes(table) ? rows : [], count: null, error: null };
   };
   const queryFor = (table) => {
-    const state = { table, selected: null, filters: [], orders: [], limit: null };
+    const state = { table, selected: null, filters: [], orders: [], limit: null, inserted: null };
     const query = {
       select(columns, options) { state.selected = { columns, ...options }; return query; },
+      insert(values) { state.inserted = values; return query; },
       order(column, options) { state.orders.push([column, options]); return query; },
       limit(value) { state.limit = value; return query; },
       eq(column, value) { state.filters.push([column, value]); return query; },
@@ -173,4 +174,42 @@ test("exclusão de evento delega à RPC existente e valida identificador", async
     args: { p_event_id: "event-7" },
   });
   await assert.rejects(service.deleteEvent(" "), /Evento inválido/);
+});
+
+
+test("criação de aviso e enquete grava evento e opções com posição estável", async () => {
+  const event = { id: "event-10", title: "Qual atividade?" };
+  const client = createMockClient({ rows: [event] });
+  const service = createAdminService({ getClient: () => client });
+  assert.deepEqual(await service.createEvent({
+    ownerId: " user-1 ",
+    type: "opcoes",
+    title: " Qual atividade? ",
+    text: " Escolha uma opção ",
+    theme: { color: "#123456" },
+    options: [" Teatro ", " Música "],
+  }), event);
+  assert.deepEqual(client.calls[0].state.inserted, {
+    owner_id: "user-1", type: "opcoes", title: "Qual atividade?",
+    text: "Escolha uma opção", theme: { color: "#123456" },
+  });
+  assert.deepEqual(client.calls[1].state.inserted, [
+    { event_id: "event-10", text: "Teatro", position: 0 },
+    { event_id: "event-10", text: "Música", position: 1 },
+  ]);
+  await assert.rejects(service.createEvent({
+    ownerId: "user-1", type: "opcoes", title: "Enquete", options: ["Só uma"],
+  }), /entre 2 e 6 opções/);
+});
+
+test("voto de enquete usa a RPC existente e valida índice", async () => {
+  const client = createMockClient({ rpcResult: null });
+  const service = createAdminService({ getClient: () => client });
+  assert.equal(await service.castEventVote(" event-2 ", 1), null);
+  assert.deepEqual(client.calls[0], {
+    type: "rpc", name: "cast_event_vote",
+    args: { p_event_id: "event-2", p_option_index: 1 },
+  });
+  await assert.rejects(service.castEventVote("event-2", -1), /Opção de voto inválida/);
+  await assert.rejects(service.castEventVote("", 0), /Evento inválido/);
 });
