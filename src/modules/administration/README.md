@@ -4,7 +4,7 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 
 ## Operações disponíveis
 
-- Consulta do próprio nível de acesso por `jornatec_current_access_level`, sem expor dados de outras contas.\n- Listagem administrativa de usuários por `jornatec_list_user_roles`.
+- Consulta do próprio nível de acesso por `jornatec_current_access_level`, sem expor dados de outras contas.\n- Permissões editoriais efetivas consultadas pelas RPCs existentes `jornatec_can_administer_editorial`, `jornatec_can_review_editorial` e `jornatec_can_delete_editorial_content`; o frontend não calcula essas autorizações a partir do cargo.\n- Listagem administrativa de usuários por `jornatec_list_user_roles`.
 - Alteração de nível por `jornatec_assign_user_role` (nível 0 permanece reservado).
 - Controller de Pessoas e Acessos com verificação explícita do Criador antes de listar contas ou alterar cargos.
 - Controller do fluxo editorial para fila, transições, versões e lixeira; as regras definitivas permanecem no Supabase.
