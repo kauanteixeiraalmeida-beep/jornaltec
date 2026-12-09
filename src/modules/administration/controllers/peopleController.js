@@ -21,6 +21,10 @@ export function createPeopleController({ service, getAccessLevel }) {
   }
 
   return Object.freeze({
+    async getMyEditorialPermissions() {
+      return service.getMyEditorialPermissions();
+    },
+
     async getMyAccess() {
       const level = await service.getCurrentAccessLevel();
       return {
