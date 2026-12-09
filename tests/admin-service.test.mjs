@@ -36,14 +36,24 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
 }
 
 test("permissões editoriais vêm exclusivamente das RPCs de autorização do banco", async () => {
-  const client = createMockClient({ rpcResult: true });
+  const client = createMockClient();
+  client.rpc = (name, args) => {
+    client.calls.push({ type: "rpc", name, args });
+    const values = {
+      jornatec_current_access_level: 3,
+      jornatec_can_administer_editorial: true,
+      jornatec_can_review_editorial: true,
+      jornatec_can_delete_editorial_content: false,
+    };
+    return Promise.resolve({ data: values[name], error: null });
+  };
   const service = createAdminService({ getClient: () => client });
   const permissions = await service.getMyEditorialPermissions();
   assert.deepEqual(permissions, {
-    accessLevel: 1,
+    accessLevel: 3,
     canAdminister: true,
     canReview: true,
-    canDeletePublished: true,
+    canDeletePublished: false,
   });
   assert.deepEqual(client.calls.map((call) => call.name), [
     "jornatec_current_access_level",
