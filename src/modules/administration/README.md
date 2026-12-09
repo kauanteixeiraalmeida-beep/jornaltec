@@ -9,6 +9,8 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 - Controller de Pessoas e Acessos com verificação explícita do Criador antes de listar contas ou alterar cargos.
 - Consulta da fila em `jornatec_editorial_queue`.
 - Transição editorial por `jornatec_transition_editorial_item`.
+- Salvamento de snapshot de versão por `jornatec_save_editorial_version`.
+- Envio à lixeira e restauração pelas RPCs `jornatec_move_editorial_to_trash` e `jornatec_restore_editorial_from_trash`.
 - Contagens reais das tabelas usadas no painel.
 
 ## Segurança
@@ -21,10 +23,10 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 
 ## Estado da integração
 
-Esta camada foi adicionada de forma isolada e ainda **não substitui** os manipuladores inline do `index.html`. A troca deve acontecer página por página, após testes de contrato e regressão com uma conta real. Não remover o legado nesta etapa.
+A migração é incremental: as telas ainda vivem no `index.html`, mas consultas e operações já delegadas usam o serviço modular por meio do bridge. Os caminhos legados permanecem como fallback. Não remover os manipuladores antigos antes de testes de regressão com uma conta real.
 
 ## Próximas etapas
 
 1. **Concluído:** testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
-2. Painel Geral, Pessoas e Acessos e fila editorial usam a camada modular, mantendo fallback legado.
-3. Validar as transições editoriais com uma conta real e migrar as próximas telas administrativas por etapas.
+2. Painel Geral, Pessoas e Acessos, fila editorial, versões e lixeira usam a camada modular, mantendo fallback legado.
+3. Validar transições, snapshots e restauração com uma conta real; depois migrar as próximas telas administrativas por etapas.
