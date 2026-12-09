@@ -73,6 +73,29 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
       return parsed;
     },
 
+    async getMyEditorialPermissions() {
+      const sb = getClient();
+      const [level, canAdminister, canReview, canDelete] = await Promise.all([
+        sb.rpc("jornatec_current_access_level"),
+        sb.rpc("jornatec_can_administer_editorial"),
+        sb.rpc("jornatec_can_review_editorial"),
+        sb.rpc("jornatec_can_delete_editorial_content"),
+      ]);
+      for (const result of [level, canAdminister, canReview, canDelete]) {
+        if (result.error) throw result.error;
+      }
+      const accessLevel = level.data === null || level.data === undefined ? null : Number(level.data);
+      if (accessLevel !== null && (!Number.isInteger(accessLevel) || accessLevel < 0 || accessLevel > 5)) {
+        throw new Error("O Supabase retornou um nível de acesso inválido.");
+      }
+      return Object.freeze({
+        accessLevel,
+        canAdminister: canAdminister.data === true,
+        canReview: canReview.data === true,
+        canDeletePublished: canDelete.data === true,
+      });
+    },
+
     async listUsers() {
       const rows = await unwrap(getClient().rpc("jornatec_list_user_roles"));
       return Array.isArray(rows) ? rows : [];
