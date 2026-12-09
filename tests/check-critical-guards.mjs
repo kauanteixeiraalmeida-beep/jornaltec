@@ -88,7 +88,7 @@ assert.ok(adminUsers.includes("options=[1,2,3,4,5]"), "O seletor deve permitir a
 const saveRole = functionBody(html, "async function saveAdminUserRole(button){");
 assert.ok(saveRole.includes("[1,2,3,4,5].includes(level)"), "A gravação deve aceitar os níveis de 1 a 5, sem permitir atribuir o nível reservado 0.");
 const permissionMatrixStart = html.indexOf("async function jtaLoadPermissionMatrix(host){");
-const permissionMatrixEnd = html.indexOf("\\nasync function jtaLoadDirectorReport", permissionMatrixStart);
+const permissionMatrixEnd = html.indexOf("\nasync function jtaLoadDirectorReport", permissionMatrixStart);
 assert.notEqual(permissionMatrixStart, -1, "Matriz de permissões não encontrada.");
 assert.notEqual(permissionMatrixEnd, -1, "Fim da matriz de permissões não encontrado.");
 const permissionMatrix = html.slice(permissionMatrixStart, permissionMatrixEnd);
