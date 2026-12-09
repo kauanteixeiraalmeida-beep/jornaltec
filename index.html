@@ -4265,7 +4265,11 @@ async function jtaLoadQueue(host, statusFilter, contentTypeFilter){
   const scopedRows=contentTypeFilter?rows.filter(r=>r.content_type===contentTypeFilter):rows;
   const filtered=statusFilter?scopedRows.filter(r=>r.status===statusFilter):scopedRows;
   const level=Number(await fetchAccessLevel());
-  const canReview=[0,3].includes(level),canCreate=[0,4].includes(level);
+  const editorialPermissions=window.jtaPeopleController?.getMyEditorialPermissions
+   ? await window.jtaPeopleController.getMyEditorialPermissions()
+   : null;
+  const canReview=editorialPermissions ? editorialPermissions.canReview===true : [0,3].includes(level);
+  const canCreate=[0,4].includes(level);
   const statuses=['draft','review','approved','scheduled','published','rejected','archived'];
   const label={draft:'Rascunho',review:'Em revisão',approved:'Aprovado',scheduled:'Agendamento registrado',published:'Concluído na fila',rejected:'Rejeitado',archived:'Arquivado'};
   const typeLabel={article:'Notícia / matéria',interview:'Entrevista',video:'Vídeo',edition:'Edição do jornal',announcement:'Comunicado'};
