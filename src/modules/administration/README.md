@@ -7,6 +7,7 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 - Listagem de usuários por `jornatec_list_user_roles`.
 - Alteração de nível por `jornatec_assign_user_role` (nível 0 permanece reservado).
 - Controller de Pessoas e Acessos com verificação explícita do Criador antes de listar contas ou alterar cargos.
+- Controller do fluxo editorial para fila, transições, versões e lixeira; as regras definitivas permanecem no Supabase.
 - Consulta da fila em `jornatec_editorial_queue` e da lixeira em `jornatec_editorial_trash`.
 - Transição editorial por `jornatec_transition_editorial_item`.
 - Salvamento de snapshot de versão por `jornatec_save_editorial_version`.
