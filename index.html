@@ -4322,7 +4322,7 @@ async function jtaLoadHealth(host){
 async function jtaLoadPublished(host, filter='all', search=''){
  host.innerHTML='<article class="jta-card">Carregando publicações e documentos…</article>';
  try{
-  const rows=await jtaQueryTable('documents','*',500);
+  const rows=window.jtaPublicationsController?await window.jtaPublicationsController.list({limit:500}):await jtaQueryTable('documents','*',500);
   const term=String(search||'').trim().toLocaleLowerCase('pt-BR');
   const filtered=rows.filter(r=>{const visible=r.is_public!==false;const matchesFilter=filter==='all'||(filter==='public'&&visible)||(filter==='private'&&!visible);const matchesText=!term||[r.title,r.name,r.file_name,r.section,r.type].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(term));return matchesFilter&&matchesText;});
   const publicCount=rows.filter(r=>r.is_public!==false).length,privateCount=rows.length-publicCount;
@@ -4338,14 +4338,14 @@ async function jtaHandleAdminAction(target){
   const id=target.dataset.jtaDocVisibility,currentlyPublic=target.dataset.jtaDocPublic==='true',nextPublic=!currentlyPublic;
   if(!confirm(`Confirma ${nextPublic?'publicar':'retirar do portal'} este documento? ${nextPublic?'Ele ficará visível no portal público.':'Ele deixará de aparecer no portal público.'}`))return;
   target.disabled=true;target.textContent='Salvando…';
-  const {error}=await sb.from('documents').update({is_public:nextPublic}).eq('id',id);if(error)throw error;
+  if(window.jtaPublicationsController){await window.jtaPublicationsController.setVisibility(id,nextPublic);}else{const {error}=await sb.from('documents').update({is_public:nextPublic}).eq('id',id);if(error)throw error;}
   await jtaLoadPublished(document.getElementById('jta-content'));return;
  }
  if(target.matches('[data-jta-doc-edit]')){
   const id=target.dataset.jtaDocEdit,title=prompt('Título do documento:',target.dataset.jtaDocTitle||'');if(title===null)return;if(!title.trim()){alert('O título não pode ficar vazio.');return;}
   const section=prompt('Seção/categoria:',target.dataset.jtaDocSection||'');if(section===null)return;
   target.disabled=true;target.textContent='Salvando…';
-  const {error}=await sb.from('documents').update({title:title.trim(),section:section.trim()||null}).eq('id',id);if(error)throw error;
+  if(window.jtaPublicationsController){await window.jtaPublicationsController.updateMetadata(id,{title,section});}else{const {error}=await sb.from('documents').update({title:title.trim(),section:section.trim()||null}).eq('id',id);if(error)throw error;}
   await jtaLoadPublished(document.getElementById('jta-content'));return;
  }
  if(target.matches('[data-jta-doc-search]')){
