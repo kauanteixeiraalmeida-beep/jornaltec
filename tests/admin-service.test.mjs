@@ -8,7 +8,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
     if (errors[table]) return { data: null, count: null, error: { message: errors[table] } };
     if (selected?.head) return { data: null, count: counts[table] ?? 0, error: null };
     if (selected?.single) return { data: rows[0] ?? null, count: null, error: null };
-    return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash"].includes(table) ? rows : [], count: null, error: null };
+    return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash", "events"].includes(table) ? rows : [], count: null, error: null };
   };
   const queryFor = (table) => {
     const state = { table, selected: null, filters: [], orders: [], limit: null };
@@ -144,4 +144,20 @@ test("lixeira editorial é consultada em ordem recente e com limite seguro", asy
   assert.equal(client.calls[0].state.table, "jornatec_editorial_trash");
   assert.equal(client.calls[0].state.limit, 500);
   assert.deepEqual(client.calls[0].state.orders, [["deleted_at", { ascending: false }]]);
+});
+
+
+test("eventos administrativos consultam avisos e enquetes com opções em ordem estável", async () => {
+  const rows = [{ id: "event-1", type: "opcoes", title: "Qual tema?", event_options: [{ id: "opt-1", text: "Ciência" }] }];
+  const client = createMockClient({ rows });
+  const service = createAdminService({ getClient: () => client });
+  assert.deepEqual(await service.listEvents({ limit: 700 }), rows);
+  const query = client.calls[0].state;
+  assert.equal(query.table, "events");
+  assert.equal(query.limit, 500);
+  assert.deepEqual(query.orders, [
+    ["position", { referencedTable: "event_options", ascending: true }],
+    ["id", { referencedTable: "event_options", ascending: true }],
+    ["created_at", { ascending: false }],
+  ]);
 });
