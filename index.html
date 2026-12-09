@@ -4294,9 +4294,14 @@ async function jtaLoadAdminEvents(host){
  host.innerHTML='<article class="jta-card">Carregando eventos e resultados…</article>';
  try{
   const sb=await requireSB();
-  const {data,error}=await sb.from('events').select('id,type,title,text,theme,created_at,event_options(id,event_id,text,votes)').order('position',{referencedTable:'event_options',ascending:true}).order('id',{referencedTable:'event_options',ascending:true}).order('created_at',{ascending:false});
-  if(error)throw error;
-  const rows=data||[];
+  let rows;
+  if(window.jtaEventsController?.list){
+   rows=await window.jtaEventsController.list({limit:500});
+  }else{
+   const {data,error}=await sb.from('events').select('id,type,title,text,theme,created_at,event_options(id,event_id,text,votes)').order('position',{referencedTable:'event_options',ascending:true}).order('id',{referencedTable:'event_options',ascending:true}).order('created_at',{ascending:false});
+   if(error)throw error;
+   rows=data||[];
+  }
   // Use the same authoritative permission check as the actual delete RPC.
   // This avoids hiding the delete control when the creator is recognized by
   // jornatec_is_creator() but has no ordinary level row.
