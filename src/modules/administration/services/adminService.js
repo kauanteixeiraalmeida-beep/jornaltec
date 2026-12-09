@@ -130,6 +130,38 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
     },
 
 
+    async createEvent({ ownerId, type, title, text = null, theme = {}, options = [] } = {}) {
+      if (typeof ownerId !== "string" || !ownerId.trim()) throw new TypeError("Responsável pelo evento inválido.");
+      if (!["aviso", "opcoes"].includes(type)) throw new TypeError("Tipo de evento inválido.");
+      if (typeof title !== "string" || !title.trim()) throw new TypeError("Informe o título do evento.");
+      if (text !== null && typeof text !== "string") throw new TypeError("Texto do evento inválido.");
+      if (!theme || typeof theme !== "object" || Array.isArray(theme)) throw new TypeError("Tema do evento inválido.");
+      const cleanOptions = Array.isArray(options) ? options.map((option) => String(option ?? "").trim()).filter(Boolean) : [];
+      if (type === "opcoes" && (cleanOptions.length < 2 || cleanOptions.length > 6)) {
+        throw new TypeError("A enquete precisa ter entre 2 e 6 opções.");
+      }
+      const sb = getClient();
+      const created = await unwrap(sb.from("events")
+        .insert({ owner_id: ownerId.trim(), type, title: title.trim(), text: text?.trim() || null, theme })
+        .select().single());
+      if (!created?.id) throw new Error("O banco não retornou o evento criado.");
+      if (type === "opcoes") {
+        await unwrap(sb.from("event_options").insert(cleanOptions.map((option, position) => ({
+          event_id: created.id, text: option, position,
+        }))));
+      }
+      return created;
+    },
+
+    async castEventVote(eventId, optionIndex) {
+      if (typeof eventId !== "string" || !eventId.trim()) throw new TypeError("Evento inválido.");
+      if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex > 5) throw new TypeError("Opção de voto inválida.");
+      return unwrap(getClient().rpc("cast_event_vote", {
+        p_event_id: eventId.trim(),
+        p_option_index: optionIndex,
+      }));
+    },
+
     async deleteEvent(eventId) {
       if (typeof eventId !== "string" || !eventId.trim()) throw new TypeError("Evento inválido.");
       return unwrap(getClient().rpc("jornatec_delete_event", { p_event_id: eventId.trim() }));
