@@ -4,7 +4,7 @@ A camada `services/adminService.js` concentra as consultas e operações adminis
 
 ## Operações disponíveis
 
-- Listagem de usuários por `jornatec_list_user_roles`.
+- Consulta do próprio nível de acesso por `jornatec_current_access_level`, sem expor dados de outras contas.\n- Listagem administrativa de usuários por `jornatec_list_user_roles`.
 - Alteração de nível por `jornatec_assign_user_role` (nível 0 permanece reservado).
 - Controller de Pessoas e Acessos com verificação explícita do Criador antes de listar contas ou alterar cargos.
 - Controller do fluxo editorial para fila, transições, versões e lixeira; as regras definitivas permanecem no Supabase.
@@ -28,7 +28,7 @@ A migração é incremental: as telas ainda vivem no `index.html`, mas consultas
 
 ## Próximas etapas
 
-1. **Concluído:** testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
+1. **Concluído:** consulta do próprio cargo e testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
 2. Painel Geral, Pessoas e Acessos, fila editorial, histórico de versões e lixeira (consulta, envio e restauração) usam a camada modular, mantendo fallback legado.
 3. Validar transições, snapshots e restauração com uma conta real; depois migrar as próximas telas administrativas por etapas.
 
