@@ -102,6 +102,13 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
       }));
     },
 
+    async listEditorialTrash({ limit = 200 } = {}) {
+      const safeLimit = Math.min(500, Math.max(1, Number(limit) || 200));
+      const rows = await unwrap(getClient().from("jornatec_editorial_trash")
+        .select("*").order("deleted_at", { ascending: false }).limit(safeLimit));
+      return Array.isArray(rows) ? rows : [];
+    },
+
     async saveEditorialVersion(itemId) {
       const id = assertItemId(itemId);
       const sb = getClient();
