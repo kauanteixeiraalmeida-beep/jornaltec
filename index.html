@@ -3073,9 +3073,15 @@ window.rmEv=async (id,onConfirmed)=>{
   if(!(await canDeleteEditorialContent()))return false;
   if(!await ask("Remover este aviso ou enquete? A publicação e seus votos serão apagados."))return false;
   if(typeof onConfirmed==="function")onConfirmed();
-  const sb=await requireSB();
-  const {data,error}=await sb.rpc("jornatec_delete_event",{p_event_id:id});
-  if(error)throw error;
+  let data;
+  if(window.jtaEventsController?.remove){
+   data=await window.jtaEventsController.remove(id);
+  }else{
+   const sb=await requireSB();
+   const result=await sb.rpc("jornatec_delete_event",{p_event_id:id});
+   if(result.error)throw result.error;
+   data=result.data;
+  }
   if(data!==true)throw new Error("O banco não confirmou a exclusão. Atualize a lista e tente novamente.");
   // Refresh only event-related views; do not reload the rest of the app.
   await Promise.all([drawE(),loadPublicEvents()]);
