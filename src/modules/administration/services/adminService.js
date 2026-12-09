@@ -102,6 +102,26 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
       }));
     },
 
+    async saveEditorialVersion(itemId) {
+      const id = assertItemId(itemId);
+      const sb = getClient();
+      const snapshot = await unwrap(sb.from("jornatec_editorial_queue").select("*").eq("id", id).single());
+      return unwrap(sb.rpc("jornatec_save_editorial_version", {
+        p_item_id: id,
+        p_snapshot: snapshot,
+      }));
+    },
+
+    async moveEditorialToTrash(itemId) {
+      const id = assertItemId(itemId);
+      return unwrap(getClient().rpc("jornatec_move_editorial_to_trash", { p_item_id: id }));
+    },
+
+    async restoreEditorialFromTrash(trashId) {
+      const id = assertItemId(trashId);
+      return unwrap(getClient().rpc("jornatec_restore_editorial_from_trash", { p_trash_id: id }));
+    },
+
     async getDashboardCounts() {
       const sb = getClient();
       return Promise.all(DASHBOARD_TABLES.map(([table, label]) => countTable(sb, table, label)));
