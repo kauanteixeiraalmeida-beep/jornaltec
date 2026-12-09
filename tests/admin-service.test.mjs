@@ -7,6 +7,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
   const resultFor = (table, selected) => {
     if (errors[table]) return { data: null, count: null, error: { message: errors[table] } };
     if (selected?.head) return { data: null, count: counts[table] ?? 0, error: null };
+    if (selected?.single) return { data: rows[0] ?? null, count: null, error: null };
     return { data: table === "jornatec_editorial_queue" ? rows : [], count: null, error: null };
   };
   const queryFor = (table) => {
@@ -16,6 +17,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
       order(column, options) { state.orders.push([column, options]); return query; },
       limit(value) { state.limit = value; return query; },
       eq(column, value) { state.filters.push([column, value]); return query; },
+      single() { state.selected = { ...state.selected, single: true }; return query; },
       then(resolve, reject) { return Promise.resolve(resultFor(table, state.selected)).then(resolve, reject); },
     };
     calls.push({ type: "query", state });
@@ -106,4 +108,30 @@ test("fila limita volume e aplica filtros declarados", async () => {
   const query = client.calls[0].state;
   assert.equal(query.limit, 500);
   assert.deepEqual(query.filters, [["status", "review"], ["content_type", "article"]]);
+});
+
+test("histórico de versão usa snapshot atual e RPC declarada", async () => {
+  const snapshot = { id: "item-9", title: "Matéria", status: "review" };
+  const client = createMockClient({ rows: [snapshot] });
+  const service = createAdminService({ getClient: () => client });
+  await service.saveEditorialVersion(" item-9 ");
+  assert.deepEqual(client.calls[0].state.filters, [["id", "item-9"]]);
+  assert.deepEqual(client.calls[1], {
+    type: "rpc",
+    name: "jornatec_save_editorial_version",
+    args: { p_item_id: "item-9", p_snapshot: snapshot },
+  });
+});
+
+test("lixeira e restauração usam RPCs existentes e validam identificadores", async () => {
+  const client = createMockClient();
+  const service = createAdminService({ getClient: () => client });
+  await service.moveEditorialToTrash(" item-3 ");
+  await service.restoreEditorialFromTrash(" trash-3 ");
+  assert.deepEqual(client.calls, [
+    { type: "rpc", name: "jornatec_move_editorial_to_trash", args: { p_item_id: "item-3" } },
+    { type: "rpc", name: "jornatec_restore_editorial_from_trash", args: { p_trash_id: "trash-3" } },
+  ]);
+  await assert.rejects(service.moveEditorialToTrash(" "), /Identificador/);
+  await assert.rejects(service.restoreEditorialFromTrash(" "), /Identificador/);
 });
