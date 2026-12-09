@@ -130,6 +130,17 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
     },
 
 
+    async listEvents({ limit = 500 } = {}) {
+      const safeLimit = Math.min(500, Math.max(1, Number(limit) || 500));
+      const rows = await unwrap(getClient().from("events")
+        .select("id,type,title,text,theme,created_at,event_options(id,event_id,text,votes)")
+        .order("position", { referencedTable: "event_options", ascending: true })
+        .order("id", { referencedTable: "event_options", ascending: true })
+        .order("created_at", { ascending: false })
+        .limit(safeLimit));
+      return Array.isArray(rows) ? rows : [];
+    },
+
     async listPublishedDocuments({ limit = 500 } = {}) {
       const safeLimit = Math.min(500, Math.max(1, Number(limit) || 500));
       const rows = await unwrap(getClient().from("documents")
