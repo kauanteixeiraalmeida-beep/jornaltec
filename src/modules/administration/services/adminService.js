@@ -129,6 +129,30 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
       return unwrap(getClient().rpc("jornatec_restore_editorial_from_trash", { p_trash_id: id }));
     },
 
+
+    async listPublishedDocuments({ limit = 500 } = {}) {
+      const safeLimit = Math.min(500, Math.max(1, Number(limit) || 500));
+      const rows = await unwrap(getClient().from("documents")
+        .select("*").order("created_at", { ascending: false }).limit(safeLimit));
+      return Array.isArray(rows) ? rows : [];
+    },
+
+    async updateDocumentVisibility(documentId, isPublic) {
+      if (typeof documentId !== "string" || !documentId.trim()) throw new TypeError("Documento inválido.");
+      if (typeof isPublic !== "boolean") throw new TypeError("Visibilidade inválida.");
+      return unwrap(getClient().from("documents").update({ is_public: isPublic })
+        .eq("id", documentId.trim()).select("id,is_public").single());
+    },
+
+    async updateDocumentMetadata(documentId, { title, section }) {
+      if (typeof documentId !== "string" || !documentId.trim()) throw new TypeError("Documento inválido.");
+      if (typeof title !== "string" || !title.trim()) throw new TypeError("O título não pode ficar vazio.");
+      if (section !== null && typeof section !== "string") throw new TypeError("Seção inválida.");
+      return unwrap(getClient().from("documents")
+        .update({ title: title.trim(), section: typeof section === "string" && section.trim() ? section.trim() : null })
+        .eq("id", documentId.trim()).select("id,title,section").single());
+    },
+
     async getDashboardCounts() {
       const sb = getClient();
       return Promise.all(DASHBOARD_TABLES.map(([table, label]) => countTable(sb, table, label)));
