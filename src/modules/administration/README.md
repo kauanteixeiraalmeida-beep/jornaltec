@@ -33,3 +33,4 @@ A migração é incremental: as telas ainda vivem no `index.html`, mas consultas
 3. Validar transições, snapshots e restauração com uma conta real; depois migrar as próximas telas administrativas por etapas.
 
 - Controller de publicações: listagem, atualização de metadados e controle de visibilidade, respeitando RLS do Supabase.
+- Controller de eventos: consulta de avisos e enquetes com opções; criação, votação e exclusão continuam usando os fluxos legados já existentes até a migração e validação de seus contratos.
