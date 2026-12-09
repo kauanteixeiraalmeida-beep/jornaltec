@@ -4216,7 +4216,8 @@ async function loadAdminUsers(host){
 async function loadAdminTeam(host){
  host.innerHTML='<article class="jta-card">Carregando equipe cadastrada no Supabase…</article>';
  try{
-  const level=Number(await fetchAccessLevel());
+  const rawLevel=await fetchAccessLevel();
+  const level=rawLevel===null||rawLevel===undefined?null:Number(rawLevel);
   if(level!==0){
    host.innerHTML='<article class="jta-card"><h3>Equipe e turmas</h3><p>A consulta consolidada de integrantes usa a RPC protegida jornatec_list_user_roles, atualmente restrita ao Criador. Nenhum dado pessoal será exposto por uma consulta alternativa.</p></article>';
    return;
