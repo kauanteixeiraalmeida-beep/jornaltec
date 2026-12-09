@@ -73,7 +73,7 @@ test("falha em uma RPC de permissão não concede acesso parcial", async () => {
     });
   };
   const service = createAdminService({ getClient: () => client });
-  await assert.rejects(service.getMyEditorialPermissions(), /RPC indisponível/);
+  await assert.rejects(service.getMyEditorialPermissions(), (error) => error.message === "RPC indisponível");
 });
 
 test("consulta do próprio nível usa a RPC de sessão e valida a resposta", async () => {
