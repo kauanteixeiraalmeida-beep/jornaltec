@@ -3061,9 +3061,13 @@ async function drawE(){
 
 window.vote=async(id,i)=>{
   try{
-    const sb=await requireSB();
-    const {error}=await sb.rpc("cast_event_vote",{p_event_id:id,p_option_index:i});
-    if(error)throw error;
+    if(window.jtaEventsController?.vote){
+      await window.jtaEventsController.vote(id,i);
+    }else{
+      const sb=await requireSB();
+      const {error}=await sb.rpc("cast_event_vote",{p_event_id:id,p_option_index:i});
+      if(error)throw error;
+    }
     await drawE();
   }catch(e){say("Não foi possível registrar o voto: "+(e.message||e))}
 };
@@ -3136,13 +3140,17 @@ $("eform").addEventListener("submit",async e=>{
   if(!title){m.textContent="Informe o título.";return}
   if(type==="opcoes"&&opts.length<2){m.textContent="Informe ao menos 2 opções.";return}
   try{
-    const sb=await requireSB();
     const theme={imageOnly:$('eimageonly').checked,color:$('ecolor').value||'#8a1c1c',icon:$('eicon').value||'🎉',animation:$('eanim').value||'zoom',texture:$('etexture').value||'paper',image:window.eventCoverData||$('eimageurl').value.trim()||null,popup:$('epopup').checked,display:$('edisplay').value||'cinematic',eventDate:$('edate').value||null,eventEndDate:$('eenddate').value||null,eventTime:$('etime').value||null,location:$('elocation').value.trim()||null,subtitle:$('esubtitle').value.trim()||null,buttonText:$('ebutton').value.trim()||null,buttonUrl:$('elink').value.trim()||null,font:$('efont').value||'serif',intensity:$('eintensity').value||'normal'};
-    const ins=await sb.from("events").insert({owner_id:me,type,title,text:text||null,theme}).select().single();
-    if(ins.error)throw ins.error;
-    if(type==="opcoes"){
-      const io=await sb.from("event_options").insert(opts.map((text,position)=>({event_id:ins.data.id,text,position})));
-      if(io.error)throw io.error;
+    if(window.jtaEventsController?.create){
+      await window.jtaEventsController.create({ownerId:me,type,title,text:text||null,theme,options:opts});
+    }else{
+      const sb=await requireSB();
+      const ins=await sb.from("events").insert({owner_id:me,type,title,text:text||null,theme}).select().single();
+      if(ins.error)throw ins.error;
+      if(type==="opcoes"){
+        const io=await sb.from("event_options").insert(opts.map((text,position)=>({event_id:ins.data.id,text,position})));
+        if(io.error)throw io.error;
+      }
     }
     const returnToAdminEvents=!!window.jtAdminEventMode;$("edlg").close();await drawE();if(returnToAdminEvents){window.jtAdminEventMode=false;const adminHost=document.getElementById("jta-content");if(adminHost)await jtaLoadAdminEvents(adminHost);}
   }catch(err){m.textContent="Não foi possível publicar: "+(err.message||err)}
