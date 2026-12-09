@@ -35,6 +35,37 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
   };
 }
 
+test("permissões editoriais vêm exclusivamente das RPCs de autorização do banco", async () => {
+  const client = createMockClient({ rpcResult: true });
+  const service = createAdminService({ getClient: () => client });
+  const permissions = await service.getMyEditorialPermissions();
+  assert.deepEqual(permissions, {
+    accessLevel: 1,
+    canAdminister: true,
+    canReview: true,
+    canDeletePublished: true,
+  });
+  assert.deepEqual(client.calls.map((call) => call.name), [
+    "jornatec_current_access_level",
+    "jornatec_can_administer_editorial",
+    "jornatec_can_review_editorial",
+    "jornatec_can_delete_editorial_content",
+  ]);
+});
+
+test("falha em uma RPC de permissão não concede acesso parcial", async () => {
+  const client = createMockClient({ rpcResult: true });
+  client.rpc = (name, args) => {
+    client.calls.push({ type: "rpc", name, args });
+    return Promise.resolve({
+      data: name === "jornatec_current_access_level" ? 3 : true,
+      error: name === "jornatec_can_review_editorial" ? { message: "RPC indisponível" } : null,
+    });
+  };
+  const service = createAdminService({ getClient: () => client });
+  await assert.rejects(service.getMyEditorialPermissions(), /RPC indisponível/);
+});
+
 test("consulta do próprio nível usa a RPC de sessão e valida a resposta", async () => {
   const client = createMockClient({ rpcResult: 3 });
   const service = createAdminService({ getClient: () => client });
