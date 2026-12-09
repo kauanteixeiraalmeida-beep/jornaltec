@@ -153,6 +153,19 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
       return created;
     },
 
+    async listMyEventVotes(userId, eventIds) {
+      if (typeof userId !== "string" || !userId.trim()) throw new TypeError("Usuário inválido.");
+      if (!Array.isArray(eventIds) || eventIds.some((id) => typeof id !== "string" || !id.trim())) {
+        throw new TypeError("Lista de eventos inválida.");
+      }
+      if (!eventIds.length) return [];
+      const rows = await unwrap(getClient().from("event_votes")
+        .select("event_id,option_index")
+        .eq("user_id", userId.trim())
+        .in("event_id", eventIds));
+      return Array.isArray(rows) ? rows : [];
+    },
+
     async castEventVote(eventId, optionIndex) {
       if (typeof eventId !== "string" || !eventId.trim()) throw new TypeError("Evento inválido.");
       if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex > 5) throw new TypeError("Opção de voto inválida.");
