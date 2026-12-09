@@ -8,7 +8,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
     if (errors[table]) return { data: null, count: null, error: { message: errors[table] } };
     if (selected?.head) return { data: null, count: counts[table] ?? 0, error: null };
     if (selected?.single) return { data: rows[0] ?? null, count: null, error: null };
-    return { data: table === "jornatec_editorial_queue" ? rows : [], count: null, error: null };
+    return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash"].includes(table) ? rows : [], count: null, error: null };
   };
   const queryFor = (table) => {
     const state = { table, selected: null, filters: [], orders: [], limit: null };
@@ -134,4 +134,14 @@ test("lixeira e restauração usam RPCs existentes e validam identificadores", a
   ]);
   await assert.rejects(service.moveEditorialToTrash(" "), /Identificador/);
   await assert.rejects(service.restoreEditorialFromTrash(" "), /Identificador/);
+});
+
+test("lixeira editorial é consultada em ordem recente e com limite seguro", async () => {
+  const rows = [{ id: "trash-1", deleted_at: "2026-12-08T10:00:00Z" }];
+  const client = createMockClient({ rows });
+  const service = createAdminService({ getClient: () => client });
+  assert.deepEqual(await service.listEditorialTrash({ limit: 900 }), rows);
+  assert.equal(client.calls[0].state.table, "jornatec_editorial_trash");
+  assert.equal(client.calls[0].state.limit, 500);
+  assert.deepEqual(client.calls[0].state.orders, [["deleted_at", { ascending: false }]]);
 });
