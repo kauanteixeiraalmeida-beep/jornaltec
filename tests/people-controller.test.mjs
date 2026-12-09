@@ -14,6 +14,21 @@ function setup({ level = 0, users = [] } = {}) {
   return { controller, calls };
 }
 
+test("controller delega consulta das permissões editoriais ao serviço", async () => {
+  const expected = { accessLevel: 3, canAdminister: true, canReview: true, canDeletePublished: false };
+  const calls = [];
+  const service = {
+    roleNames: {},
+    async getCurrentAccessLevel() { return 3; },
+    async getMyEditorialPermissions() { calls.push(["getMyEditorialPermissions"]); return expected; },
+    async listUsers() { return []; },
+    async assignUserRole() {},
+  };
+  const controller = createPeopleController({ service, getAccessLevel: async () => 3 });
+  assert.deepEqual(await controller.getMyEditorialPermissions(), expected);
+  assert.deepEqual(calls, [["getMyEditorialPermissions"]]);
+});
+
 test("cada usuário pode consultar apenas o próprio nível de acesso", async () => {
   const { controller, calls } = setup({ level: 3 });
   assert.deepEqual(await controller.getMyAccess(), { level: 3, roleName: "Coordenação" });
