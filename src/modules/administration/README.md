@@ -31,3 +31,5 @@ A migração é incremental: as telas ainda vivem no `index.html`, mas consultas
 1. **Concluído:** testes de contrato do serviço e do controller de Pessoas e Acessos. O comando `npm run test:admin` está incluído no CI.
 2. Painel Geral, Pessoas e Acessos, fila editorial, histórico de versões e lixeira (consulta, envio e restauração) usam a camada modular, mantendo fallback legado.
 3. Validar transições, snapshots e restauração com uma conta real; depois migrar as próximas telas administrativas por etapas.
+
+- Controller de publicações: listagem, atualização de metadados e controle de visibilidade, respeitando RLS do Supabase.
