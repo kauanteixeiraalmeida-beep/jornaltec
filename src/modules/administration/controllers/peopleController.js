@@ -3,7 +3,7 @@
  * Mantém autorização de interface explícita e delega as regras definitivas ao Supabase.
  */
 export function createPeopleController({ service, getAccessLevel }) {
-  if (!service || typeof service.listUsers !== "function" || typeof service.assignUserRole !== "function") {
+  if (!service || typeof service.getCurrentAccessLevel !== "function" || typeof service.listUsers !== "function" || typeof service.assignUserRole !== "function") {
     throw new TypeError("Serviço administrativo inválido.");
   }
   if (typeof getAccessLevel !== "function") {
@@ -21,6 +21,14 @@ export function createPeopleController({ service, getAccessLevel }) {
   }
 
   return Object.freeze({
+    async getMyAccess() {
+      const level = await service.getCurrentAccessLevel();
+      return {
+        level,
+        roleName: level === null ? null : service.roleNames?.[level] ?? null,
+      };
+    },
+
     async listUsers() {
       await assertCreator();
       return service.listUsers();
