@@ -130,6 +130,11 @@ export function createAdminService({ getClient = getSupabaseClient } = {}) {
     },
 
 
+    async deleteEvent(eventId) {
+      if (typeof eventId !== "string" || !eventId.trim()) throw new TypeError("Evento inválido.");
+      return unwrap(getClient().rpc("jornatec_delete_event", { p_event_id: eventId.trim() }));
+    },
+
     async listEvents({ limit = 500 } = {}) {
       const safeLimit = Math.min(500, Math.max(1, Number(limit) || 500));
       const rows = await unwrap(getClient().from("events")
