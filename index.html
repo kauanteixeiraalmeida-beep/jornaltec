@@ -4264,12 +4264,14 @@ async function jtaLoadQueue(host, statusFilter, contentTypeFilter){
    : await jtaQueryTable('jornatec_editorial_queue', '*', 500);
   const scopedRows=contentTypeFilter?rows.filter(r=>r.content_type===contentTypeFilter):rows;
   const filtered=statusFilter?scopedRows.filter(r=>r.status===statusFilter):scopedRows;
-  const level=Number(await fetchAccessLevel());
+  const rawLevel=await fetchAccessLevel();
+  const level=rawLevel===null||rawLevel===undefined?null:Number(rawLevel);
   const editorialPermissions=window.jtaPeopleController?.getMyEditorialPermissions
    ? await window.jtaPeopleController.getMyEditorialPermissions()
    : null;
-  const canReview=editorialPermissions ? editorialPermissions.canReview===true : [0,3].includes(level);
-  const canCreate=[0,4].includes(level);
+  const canReview=editorialPermissions?.canReview===true;
+  const canDelete=editorialPermissions?.canDeletePublished===true;
+  const canCreate=level!==null&&[0,4].includes(level);
   const statuses=['draft','review','approved','scheduled','published','rejected','archived'];
   const label={draft:'Rascunho',review:'Em revisão',approved:'Aprovado',scheduled:'Agendamento registrado',published:'Concluído na fila',rejected:'Rejeitado',archived:'Arquivado'};
   const typeLabel={article:'Notícia / matéria',interview:'Entrevista',video:'Vídeo',edition:'Edição do jornal',announcement:'Comunicado'};
@@ -4362,6 +4364,10 @@ async function jtaLoadPublished(host, filter='all', search=''){
   const rows=window.jtaPublicationsController?await window.jtaPublicationsController.list({limit:500}):await jtaQueryTable('documents','*',500);
   const term=String(search||'').trim().toLocaleLowerCase('pt-BR');
   const filtered=rows.filter(r=>{const visible=r.is_public!==false;const matchesFilter=filter==='all'||(filter==='public'&&visible)||(filter==='private'&&!visible);const matchesText=!term||[r.title,r.name,r.file_name,r.section,r.type].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(term));return matchesFilter&&matchesText;});
+  const editorialPermissions=window.jtaPeopleController?.getMyEditorialPermissions
+   ? await window.jtaPeopleController.getMyEditorialPermissions()
+   : null;
+  const canManagePublications=editorialPermissions?.canAdminister===true;
   const publicCount=rows.filter(r=>r.is_public!==false).length,privateCount=rows.length-publicCount;
   const metrics=`<div class="jta-metrics" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:0 0 16px"><article class="jta-card jta-metric"><span>Todos os registros</span><strong>${rows.length}</strong><small>Documentos cadastrados</small></article><article class="jta-card jta-metric"><span>Visíveis no portal</span><strong>${publicCount}</strong><small>Publicações públicas</small></article><article class="jta-card jta-metric"><span>Não publicados</span><strong>${privateCount}</strong><small>Conteúdo interno/rascunho</small></article></div>`;
   const controls=`<div class="jta-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><input id="jta-doc-search" type="search" value="${adminEscape(search)}" placeholder="Buscar título, arquivo ou seção…" aria-label="Buscar documentos" style="flex:1;min-width:190px;padding:10px;border:1px solid #d6e0e8;border-radius:9px"><select id="jta-doc-filter" aria-label="Filtrar visibilidade" style="padding:10px;border:1px solid #d6e0e8;border-radius:9px"><option value="all" ${filter==='all'?'selected':''}>Todos</option><option value="public" ${filter==='public'?'selected':''}>Visíveis no portal</option><option value="private" ${filter==='private'?'selected':''}>Não publicados</option></select><button class="jta-btn" type="button" data-jta-doc-search>Buscar</button></div>`;
@@ -4372,6 +4378,8 @@ async function jtaLoadPublished(host, filter='all', search=''){
 async function jtaHandleAdminAction(target){
  const sb=await requireSB();
  if(target.matches('[data-jta-doc-visibility]')){
+  const permissions=window.jtaPeopleController?.getMyEditorialPermissions?await window.jtaPeopleController.getMyEditorialPermissions():null;
+  if(permissions?.canAdminister!==true)throw new Error('Permissão administrativa necessária.');
   const id=target.dataset.jtaDocVisibility,currentlyPublic=target.dataset.jtaDocPublic==='true',nextPublic=!currentlyPublic;
   if(!confirm(`Confirma ${nextPublic?'publicar':'retirar do portal'} este documento? ${nextPublic?'Ele ficará visível no portal público.':'Ele deixará de aparecer no portal público.'}`))return;
   target.disabled=true;target.textContent='Salvando…';
@@ -4379,6 +4387,8 @@ async function jtaHandleAdminAction(target){
   await jtaLoadPublished(document.getElementById('jta-content'));return;
  }
  if(target.matches('[data-jta-doc-edit]')){
+  const permissions=window.jtaPeopleController?.getMyEditorialPermissions?await window.jtaPeopleController.getMyEditorialPermissions():null;
+  if(permissions?.canAdminister!==true)throw new Error('Permissão administrativa necessária.');
   const id=target.dataset.jtaDocEdit,title=prompt('Título do documento:',target.dataset.jtaDocTitle||'');if(title===null)return;if(!title.trim()){alert('O título não pode ficar vazio.');return;}
   const section=prompt('Seção/categoria:',target.dataset.jtaDocSection||'');if(section===null)return;
   target.disabled=true;target.textContent='Salvando…';
@@ -4391,8 +4401,14 @@ async function jtaHandleAdminAction(target){
  }
  if(target.matches('[data-jta-transition]')){const status=target.dataset.jtaTransition;let note=null,scheduled=null;if(status==='rejected'){note=prompt('Motivo da rejeição:');if(note===null)return;if(!note.trim()){alert('Informe o motivo da rejeição.');return;}}if(status==='scheduled'){const raw=prompt('Data e hora local (AAAA-MM-DD HH:MM):');if(!raw)return;const match=raw.trim().match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);if(!match){alert('Use o formato AAAA-MM-DD HH:MM.');return;}const localDate=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),Number(match[4]),Number(match[5]));if(localDate.getFullYear()!==Number(match[1])||localDate.getMonth()!==Number(match[2])-1||localDate.getDate()!==Number(match[3])||localDate.getHours()!==Number(match[4])||localDate.getMinutes()!==Number(match[5])||localDate.getTime()<=Date.now()){alert('Informe uma data e hora válidas no futuro.');return;}scheduled=localDate.toISOString();}target.disabled=true;try{if(window.jtaEditorialController){await window.jtaEditorialController.transition({itemId:target.dataset.jtaId,status,note,scheduledAt:scheduled});}else if(window.jtaAdminService){await window.jtaAdminService.transitionEditorialItem({itemId:target.dataset.jtaId,status,note,scheduledAt:scheduled});}else{const {error}=await sb.rpc('jornatec_transition_editorial_item',{p_item_id:target.dataset.jtaId,p_new_status:status,p_note:note,p_scheduled_at:scheduled});if(error)throw error;}await jtaLoadQueue(document.getElementById('jta-content'));}catch(error){target.disabled=false;throw error;}return;}
  if(target.matches('[data-jta-version]')){const id=target.dataset.jtaVersion;if(window.jtaEditorialController){await window.jtaEditorialController.saveVersion(id);}else if(window.jtaAdminService){await window.jtaAdminService.saveEditorialVersion(id);}else{const {data,error}=await sb.from('jornatec_editorial_queue').select('*').eq('id',id).single();if(error)throw error;const result=await sb.rpc('jornatec_save_editorial_version',{p_item_id:id,p_snapshot:data});if(result.error)throw result.error;}await jtaLoadQueue(document.getElementById('jta-content'));return;}
- if(target.matches('[data-jta-trash]')){if(!confirm('Mover este item para a lixeira por 30 dias?'))return;if(window.jtaEditorialController){await window.jtaEditorialController.moveToTrash(target.dataset.jtaTrash);}else if(window.jtaAdminService){await window.jtaAdminService.moveEditorialToTrash(target.dataset.jtaTrash);}else{const {error}=await sb.rpc('jornatec_move_editorial_to_trash',{p_item_id:target.dataset.jtaTrash});if(error)throw error;}await jtaLoadQueue(document.getElementById('jta-content'));return;}
- if(target.matches('[data-jta-restore]')){if(!confirm('Restaurar este item?'))return;if(window.jtaEditorialController){await window.jtaEditorialController.restoreFromTrash(target.dataset.jtaRestore);}else if(window.jtaAdminService){await window.jtaAdminService.restoreEditorialFromTrash(target.dataset.jtaRestore);}else{const {error}=await sb.rpc('jornatec_restore_editorial_from_trash',{p_trash_id:target.dataset.jtaRestore});if(error)throw error;}await jtaLoadTrash(document.getElementById('jta-content'));return;}
+ if(target.matches('[data-jta-trash]')){
+  const permissions=window.jtaPeopleController?.getMyEditorialPermissions?await window.jtaPeopleController.getMyEditorialPermissions():null;
+  if(permissions?.canDeletePublished!==true)throw new Error('Permissão de exclusão editorial necessária.');
+  if(!confirm('Mover este item para a lixeira por 30 dias?'))return;if(window.jtaEditorialController){await window.jtaEditorialController.moveToTrash(target.dataset.jtaTrash);}else if(window.jtaAdminService){await window.jtaAdminService.moveEditorialToTrash(target.dataset.jtaTrash);}else{const {error}=await sb.rpc('jornatec_move_editorial_to_trash',{p_item_id:target.dataset.jtaTrash});if(error)throw error;}await jtaLoadQueue(document.getElementById('jta-content'));return;}
+ if(target.matches('[data-jta-restore]')){
+  const permissions=window.jtaPeopleController?.getMyEditorialPermissions?await window.jtaPeopleController.getMyEditorialPermissions():null;
+  if(permissions?.canDeletePublished!==true)throw new Error('Permissão de exclusão editorial necessária.');
+  if(!confirm('Restaurar este item?'))return;if(window.jtaEditorialController){await window.jtaEditorialController.restoreFromTrash(target.dataset.jtaRestore);}else if(window.jtaAdminService){await window.jtaAdminService.restoreEditorialFromTrash(target.dataset.jtaRestore);}else{const {error}=await sb.rpc('jornatec_restore_editorial_from_trash',{p_trash_id:target.dataset.jtaRestore});if(error)throw error;}await jtaLoadTrash(document.getElementById('jta-content'));return;}
  if(target.matches('[data-jta-filter]')){await jtaLoadQueue(document.getElementById('jta-content'),target.dataset.jtaFilter);return;}
  if(target.matches('[data-jta-refresh]')){const pageId=document.querySelector('#jta-nav .active')?.dataset.jtaPage;page(pageId||'dashboard');}
 }
