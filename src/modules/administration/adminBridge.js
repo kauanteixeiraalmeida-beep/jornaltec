@@ -1,6 +1,7 @@
 import { createAdminService } from "./services/adminService.js";
 import { createPeopleController } from "./controllers/peopleController.js";
 import { createEditorialController } from "./controllers/editorialController.js";
+import { createPublicationsController } from "./controllers/publicationsController.js";
 
 // Reuse the authenticated client created by the legacy application. This keeps
 // one Supabase session/storage key while the interface migrates incrementally.
@@ -11,6 +12,8 @@ window.jtaAdminService = createAdminService({
 window.jtaEditorialController = createEditorialController({
   service: window.jtaAdminService,
 });
+
+window.jtaPublicationsController = createPublicationsController({ service: window.jtaAdminService });
 
 window.jtaPeopleController = createPeopleController({
   service: window.jtaAdminService,
