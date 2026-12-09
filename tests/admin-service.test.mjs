@@ -18,6 +18,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
       order(column, options) { state.orders.push([column, options]); return query; },
       limit(value) { state.limit = value; return query; },
       eq(column, value) { state.filters.push([column, value]); return query; },
+      in(column, values) { state.filters.push([column, values]); return query; },
       single() { state.selected = { ...state.selected, single: true }; return query; },
       then(resolve, reject) { return Promise.resolve(resultFor(table, state.selected)).then(resolve, reject); },
     };
@@ -212,4 +213,18 @@ test("voto de enquete usa a RPC existente e valida índice", async () => {
   });
   await assert.rejects(service.castEventVote("event-2", -1), /Opção de voto inválida/);
   await assert.rejects(service.castEventVote("", 0), /Evento inválido/);
+});
+
+
+test("consulta votos do usuário apenas para os eventos solicitados", async () => {
+  const client = createMockClient({ rows: [{ event_id: "event-1", option_index: 2 }] });
+  const service = createAdminService({ getClient: () => client });
+  assert.deepEqual(await service.listMyEventVotes(" user-1 ", ["event-1", "event-2"]), [
+    { event_id: "event-1", option_index: 2 },
+  ]);
+  assert.deepEqual(client.calls[0].state.filters, [
+    ["user_id", "user-1"], ["event_id", ["event-1", "event-2"]],
+  ]);
+  assert.deepEqual(await service.listMyEventVotes("user-1", []), []);
+  assert.equal(client.calls.length, 1);
 });
