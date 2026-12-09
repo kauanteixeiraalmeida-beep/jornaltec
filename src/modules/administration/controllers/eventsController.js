@@ -1,6 +1,6 @@
 /**
  * Controller de eventos e enquetes da Central Administrativa.
- * A criação e a votação continuam nos fluxos legados já conectados ao Supabase.
+ * Centraliza leitura, criação, votação e exclusão sem criar uma sessão Supabase paralela.
  */
 export function createEventsController({ service }) {
   if (!service || typeof service.listEvents !== "function" || typeof service.deleteEvent !== "function" || typeof service.createEvent !== "function" || typeof service.castEventVote !== "function" || typeof service.listMyEventVotes !== "function") {
