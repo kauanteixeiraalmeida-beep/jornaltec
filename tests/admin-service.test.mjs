@@ -8,7 +8,7 @@ function createMockClient({ rows = [], counts = {}, rpcResult = { ok: true }, er
     if (errors[table]) return { data: null, count: null, error: { message: errors[table] } };
     if (selected?.head) return { data: null, count: counts[table] ?? 0, error: null };
     if (selected?.single) return { data: rows[0] ?? null, count: null, error: null };
-    return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash", "events"].includes(table) ? rows : [], count: null, error: null };
+    return { data: ["jornatec_editorial_queue", "jornatec_editorial_trash", "events", "event_votes"].includes(table) ? rows : [], count: null, error: null };
   };
   const queryFor = (table) => {
     const state = { table, selected: null, filters: [], orders: [], limit: null, inserted: null };
