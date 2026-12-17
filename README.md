@@ -1,60 +1,62 @@
-# JornalTec — atualização V64
+# JornalTec — versão V64
 
-A V64 é uma **atualização incremental do JornalTec existente**. O objetivo é preservar a aplicação que já funciona, corrigir pontos específicos e melhorar a integração com o Supabase, sem reconstruir o produto do zero.
+O JornalTec é uma plataforma de comunicação escolar com portal público, área autenticada, publicações, eventos, enquetes, chat e ferramentas administrativas.
 
-A versão publicada continua preservada na branch `main`. O trabalho de atualização acontece isoladamente na branch `v64-foundation`, para que nenhuma mudança incompleta substitua o aplicativo em uso.
+## Publicação
 
-## Supabase oficial
+- **Site:** https://kauanteixeiraalmeida-beep.github.io/jornaltec/
+- **Branch publicada:** `main`
+- **Build:** Vite, com saída em `dist/`
+- **Publicação:** GitHub Actions, pelo workflow `.github/workflows/deploy-pages.yml`
 
-- Projeto: `jornal claude`
-- Project ref: `qzvkycvtdfaodswcauzr`
-- Região: `us-east-2`
-- URL: `https://qzvkycvtdfaodswcauzr.supabase.co`
+O workflow valida a sintaxe, executa os testes administrativos, compila a aplicação e verifica a configuração pública do Supabase antes de publicar. Ele também aguarda o processo legado do GitHub Pages para impedir que o artefato Jekyll substitua a versão compilada pelo Vite.
 
-A aplicação legada e os serviços modulares usam a mesma configuração pública do Supabase, por meio de `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. O arquivo `.env.example` contém a URL e a chave pública anon do projeto oficial. A chave anon é destinada ao cliente e continua sujeita ao Auth e às políticas RLS.
-
-**Nunca coloque a chave `service_role` no navegador ou no repositório.**
-
-## Executar no computador
+## Executar localmente
 
 Requisitos: Node.js 20 ou superior e npm.
 
 ```bash
-git checkout v64-foundation
-git pull origin v64-foundation
+git checkout main
+git pull origin main
 cp .env.example .env.local
 npm install
 npm run check:syntax
+npm run test:admin
 npm run dev
 ```
 
-Para gerar e visualizar a versão de produção:
+Para validar a versão de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-O Vite usa a base `/jornaltec/` para manter os caminhos corretos quando o app for publicado no GitHub Pages. O arquivo `.env.local` é ignorado pelo Git.
+O Vite usa a base `/jornaltec/`, necessária para os caminhos do GitHub Pages. O arquivo `.env.local` é ignorado pelo Git.
 
-## O que está sendo atualizado
+## Supabase
 
-- Preservação do aplicativo legado como base funcional.
-- Centralização da configuração do Supabase.
-- Correções incrementais de autenticação, dados, permissões e persistência.
-- Verificações automáticas de sintaxe e build antes de publicar.
-- Evolução gradual dos módulos, sem remover recursos existentes por suposição.
+- Projeto oficial: `jornal claude`
+- Project ref: `qzvkycvtdfaodswcauzr`
+- Região: `us-east-2`
+- URL: `https://qzvkycvtdfaodswcauzr.supabase.co`
 
-## Estado real
+O `.env.example` contém somente a configuração pública destinada ao navegador. **Nunca coloque a chave `service_role` ou qualquer segredo administrativo no frontend ou no repositório.**
 
-A conexão do código com o projeto Supabase oficial está configurada e os nomes das RPCs usadas pelo app foram conferidos no banco. Sete migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
+## Estado verificado em 17/12/2026
 
-A validação automática de sintaxe e build está sendo preparada na branch `v64-foundation`. Ainda não há confirmação de teste ponta a ponta no navegador nem de publicação da V64 no endereço público. A branch `main` permanece intocada até a validação e aprovação da atualização.
+- Os testes de sintaxe e contratos administrativos passaram.
+- O build Vite de produção passou e confirmou a substituição das variáveis públicas.
+- A publicação pelo workflow Vite foi concluída com sucesso no commit `841ec0dd489cec89c1e3d8790dbb2ee6bffd42b9`.
+- A auditoria somente leitura encontrou 11 publicações com 11 arquivos correspondentes no bucket `documents`, além de registros de eventos e chat.
+- Ainda falta um teste ponta a ponta no navegador com contas reais. Portanto, não se afirma que todos os módulos estejam completos ou que todos os fluxos tenham sido validados.
+
+Consulte `docs/REVISAO-INTEGRAL-JORNALTEC-V64.md` para o inventário das páginas administrativas e a lista de funcionalidades parciais ou ainda não conectadas.
 
 ## Segurança e preservação
 
-- Não desativar RLS para contornar erros.
-- Não expor chaves administrativas.
-- Não executar arquivos SQL históricos em lote.
-- Inspecionar políticas e funções antes de qualquer alteração no banco.
-- Preservar dados, funcionalidades e a versão publicada durante a atualização.
+- Manter RLS habilitado.
+- Não executar os arquivos SQL históricos em lote.
+- Não remover tabelas, buckets ou dados para contornar falhas.
+- Revisar funções privilegiadas e políticas antes de alterar o banco.
+- Fazer mudanças incrementais e validar antes de publicar.

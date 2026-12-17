@@ -1,7 +1,7 @@
 {
-  "name": "JornaTec",
-  "short_name": "JornaTec",
-  "description": "Jornal escolar JornaTec",
+  "name": "JornalTec",
+  "short_name": "JornalTec",
+  "description": "Jornal escolar JornalTec",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
