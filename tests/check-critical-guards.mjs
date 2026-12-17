@@ -105,6 +105,10 @@ assert.ok(auditPage.includes("jtaQueryTable('jornatec_admin_audit','*',200)"), "
 assert.ok(auditPage.includes("if(level===0)"), "O histórico de cargos deve respeitar a restrição de leitura exclusiva do Criador.");
 assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A auditoria do Criador deve incluir alterações de cargos.");
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
+assert.ok(auditPage.includes("rawLevel===null||rawLevel===undefined?null:Number(rawLevel)"), "A auditoria não pode converter ausência de cargo em nível 0.");
+assert.ok(auditPage.includes("if(level===0)"), "A leitura do histórico de cargos deve exigir nível Criador confirmado.");
+assert.ok(html.includes("rawLevelNow===null||rawLevelNow===undefined?null:Number(rawLevelNow)"), "A sincronização do painel deve tratar nível ausente como acesso não autorizado.");
+assert.ok(html.includes("if(levelNow===null||![0,2,3].includes(levelNow))"), "A sincronização deve fechar o painel quando não for possível confirmar o nível administrativo.");
 console.log("OK: integração dos históricos administrativos e de cargos verificada.");
 
 const categoryWriter = functionBody(html, "async function setCats(a){");
