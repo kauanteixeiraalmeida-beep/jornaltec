@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -51,6 +52,45 @@ jobs:
 
       - name: Configurar GitHub Pages para publicação por Actions
         uses: actions/configure-pages@v5
+
+      - name: Aguardar o publicador antigo do GitHub Pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const deadline = Date.now() + 8 * 60 * 1000;
+            let foundLegacyRun = false;
+
+            while (Date.now() < deadline) {
+              const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+                owner,
+                repo,
+                per_page: 100
+              });
+
+              const legacyRun = data.workflow_runs.find((run) =>
+                run.path === "dynamic/pages/pages-build-deployment" &&
+                run.head_sha === context.sha
+              );
+
+              if (!legacyRun) {
+                if (!foundLegacyRun) {
+                  core.info("Nenhuma execução Jekyll para este commit; seguindo com o deploy Vite.");
+                  return;
+                }
+              } else {
+                foundLegacyRun = true;
+                core.info(`Publicação antiga: ${legacyRun.status} / ${legacyRun.conclusion || "em andamento"}.`);
+                if (legacyRun.status === "completed") {
+                  core.info("Publicação antiga finalizada. O pacote Vite será publicado por último.");
+                  return;
+                }
+              }
+
+              await new Promise((resolve) => setTimeout(resolve, 10000));
+            }
+
+            core.setFailed("A publicação antiga do Pages não terminou em 8 minutos. O deploy Vite foi interrompido para evitar uma disputa entre versões.");
 
       - name: Preparar artefato do GitHub Pages
         uses: actions/upload-pages-artifact@v3
