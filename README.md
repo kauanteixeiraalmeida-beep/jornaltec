@@ -1,43 +1,60 @@
-# JornalTec V64.0 — Reconstrução Completa
+# JornalTec — atualização V64
 
-Esta é a área de trabalho inicial da V64.0. A V63.0 original foi preservada em `index.html`; a primeira entrega prepara execução local, validação sintática e documentação da auditoria.
+A V64 é uma **atualização incremental do JornalTec existente**. O objetivo é preservar a aplicação que já funciona, corrigir pontos específicos e melhorar a integração com o Supabase, sem reconstruir o produto do zero.
 
-## Requisitos
+A versão publicada continua preservada na branch `main`. O trabalho de atualização acontece isoladamente na branch `v64-foundation`, para que nenhuma mudança incompleta substitua o aplicativo em uso.
 
-- Node.js 20 ou superior
-- npm
+## Supabase oficial
 
-## Executar localmente
+- Projeto: `jornal claude`
+- Project ref: `qzvkycvtdfaodswcauzr`
+- Região: `us-east-2`
+- URL: `https://qzvkycvtdfaodswcauzr.supabase.co`
+
+A aplicação legada e os serviços modulares usam a mesma configuração pública do Supabase, por meio de `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. O arquivo `.env.example` contém a URL e a chave pública anon do projeto oficial. A chave anon é destinada ao cliente e continua sujeita ao Auth e às políticas RLS.
+
+**Nunca coloque a chave `service_role` no navegador ou no repositório.**
+
+## Executar no computador
+
+Requisitos: Node.js 20 ou superior e npm.
 
 ```bash
+git checkout v64-foundation
+git pull origin v64-foundation
+cp .env.example .env.local
 npm install
 npm run check:syntax
 npm run dev
 ```
 
-O Vite exibirá o endereço local no terminal (normalmente `http://localhost:5173`).
-
-## Gerar build
+Para gerar e visualizar a versão de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Estrutura
+O Vite usa a base `/jornaltec/` para manter os caminhos corretos quando o app for publicado no GitHub Pages. O arquivo `.env.local` é ignorado pelo Git.
 
-- `index.html`: base funcional V63.0 preservada nesta etapa.
-- `docs/AUDITORIA-INICIAL-V64.md`: achados confirmados na auditoria.
-- `docs/LEIA-ME-V63.0-ORIGINAL.txt`: instruções originais da versão de partida.
-- `sql/historico/`: 23 conteúdos SQL distintos extraídos do histórico recebido.
-- `tests/check-inline-js.mjs`: validação sintática dos scripts inline.
+## O que está sendo atualizado
 
-## Segurança e banco
+- Preservação do aplicativo legado como base funcional.
+- Centralização da configuração do Supabase.
+- Correções incrementais de autenticação, dados, permissões e persistência.
+- Verificações automáticas de sintaxe e build antes de publicar.
+- Evolução gradual dos módulos, sem remover recursos existentes por suposição.
 
-Não coloque `service_role` no frontend ou neste repositório. O arquivo `.env.example` é apenas referência para a futura modularização; a V63.0 ainda preserva a configuração pública original dentro do HTML. A consolidação final do SQL depende da comparação com o schema atualmente instalado no Supabase.
+## Estado real
 
-## Estado da entrega
+A conexão do código com o projeto Supabase oficial está configurada e os nomes das RPCs usadas pelo app foram conferidos no banco. Sete migrações V64 foram aplicadas no projeto oficial, sem apagar tabelas, buckets ou registros existentes.
 
-A V64.0 ainda não está completa. Esta etapa é uma base executável e auditável, não uma declaração de que todos os módulos planejados já foram implementados. Consulte `docs/AUDITORIA-INICIAL-V64.md`.
+A validação automática de sintaxe e build está sendo preparada na branch `v64-foundation`. Ainda não há confirmação de teste ponta a ponta no navegador nem de publicação da V64 no endereço público. A branch `main` permanece intocada até a validação e aprovação da atualização.
 
-> Nota desta etapa: a validação sintática dos scripts inline passou. A instalação de dependências não terminou neste ambiente; por isso, o build Vite ainda precisa ser executado após `npm install` em uma máquina com acesso ao registro npm.
+## Segurança e preservação
+
+- Não desativar RLS para contornar erros.
+- Não expor chaves administrativas.
+- Não executar arquivos SQL históricos em lote.
+- Inspecionar políticas e funções antes de qualquer alteração no banco.
+- Preservar dados, funcionalidades e a versão publicada durante a atualização.
