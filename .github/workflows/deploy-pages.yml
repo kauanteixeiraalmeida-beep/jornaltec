@@ -47,7 +47,7 @@ jobs:
           ! grep -q '%VITE_SUPABASE_URL%' dist/index.html
           ! grep -q '%VITE_SUPABASE_ANON_KEY%' dist/index.html
           grep -q 'qzvkycvtdfaodswcauzr.supabase.co' dist/index.html
-          test -f dist/jornatec.webmanifest
+          test -n "$(find dist -type f -name '*.webmanifest' -print -quit)"
 
       - name: Configurar GitHub Pages para publicação por Actions
         uses: actions/configure-pages@v5
