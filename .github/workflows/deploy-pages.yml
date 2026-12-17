@@ -50,6 +50,9 @@ jobs:
           grep -q 'qzvkycvtdfaodswcauzr.supabase.co' dist/index.html
           test -f dist/jornatec.webmanifest
 
+      - name: Configurar GitHub Pages para publicação por Actions
+        uses: actions/configure-pages@v5
+
       - name: Preparar artefato do GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
