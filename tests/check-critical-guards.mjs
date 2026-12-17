@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 const html = fs.readFileSync("index.html", "utf8");
 
 assert.match(html, /function withTimeout\(promise,ms,message\)/, "Consultas e downloads do portal precisam de limite de tempo para não deixar carregamentos presos.");
+assert.match(html, /publicObjectLoads=new Map\(\)/, "Downloads em andamento precisam de cache compartilhado para evitar requisições duplicadas.");
+assert.match(html, /if\(publicObjectLoads\.has\(d\.id\)\)return publicObjectLoads\.get\(d\.id\)/, "A mesma publicação não deve ser baixada várias vezes simultaneamente.");
 assert.match(html, /storage\.from\('documents'\)\.download\(d\.storage_path\),15000/, "Downloads de arquivos públicos precisam expirar com erro visível.");
 assert.match(html, /Capa indisponível/, "Falhas de miniaturas não podem deixar o placeholder carregando indefinidamente.");
 
