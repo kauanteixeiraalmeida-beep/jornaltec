@@ -3841,7 +3841,7 @@ load();
  function fmtNow(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
  async function countRows(table,filter){let q=supabaseClient.from(table).select('id',{count:'exact',head:true});if(filter)q=q.eq(filter[0],filter[1]);const {count,error}=await q;if(error)throw error;return Number(count||0);}
  function updateDashboardCards(docs,events){const host=$('jta-content');if(!host)return;let grid=host.querySelector('.jta-live-grid');if(!grid){grid=document.createElement('div');grid.className='jta-live-grid';const anchor=host.querySelector('.jta-grid');if(anchor)anchor.insertAdjacentElement('afterend',grid);else host.prepend(grid);}grid.innerHTML=`<article class="jta-live-card"><small>📰 Publicações no portal</small><strong>${docs}</strong><em>Registros em documents · Supabase</em></article><article class="jta-live-card"><small>📣 Eventos cadastrados</small><strong>${events}</strong><em>Registros em events · Supabase</em></article><article class="jta-live-card"><small>🔄 Última sincronização</small><strong style="font-size:20px">${fmtNow()}</strong><em>Atualização automática ativa</em></article>`;}
- async function refreshDashboard(){if(busy||!me||!supabaseClient)return;busy=true;try{const levelNow=await fetchAccessLevel();if(![0,2,3].includes(Number(levelNow))){setState('offline','Acesso revogado');$('jta-close')?.click();return;}const [docs,events]=await Promise.all([countRows('documents',['is_public',true]),countRows('events')]);setState('online','Sincronizado · '+fmtNow());if(window.jtAdminCurrentPage==='dashboard')updateDashboardCards(docs,events);}catch(e){setState('offline','Falha na sincronização');console.warn('JornalTec Admin:',e);}finally{busy=false;}}
+ async function refreshDashboard(){if(busy||!me||!supabaseClient)return;busy=true;try{const rawLevelNow=await fetchAccessLevel();const levelNow=rawLevelNow===null||rawLevelNow===undefined?null:Number(rawLevelNow);if(levelNow===null||![0,2,3].includes(levelNow)){setState('offline','Acesso revogado');$('jta-close')?.click();return;}const [docs,events]=await Promise.all([countRows('documents',['is_public',true]),countRows('events')]);setState('online','Sincronizado · '+fmtNow());if(window.jtAdminCurrentPage==='dashboard')updateDashboardCards(docs,events);}catch(e){setState('offline','Falha na sincronização');console.warn('JornalTec Admin:',e);}finally{busy=false;}}
  const tablePages={events:['events','event_options','event_votes'],comments:['comments'],users:['jornatec_user_roles','profiles'],published:['documents'],media:['documents'],categories:['categories'],approval:['jornatec_editorial_queue'],workflow:['jornatec_editorial_queue'],schedule:['jornatec_editorial_queue'],versions:['jornatec_editorial_versions','jornatec_editorial_queue'],trash:['jornatec_editorial_trash'],audit:['jornatec_admin_audit']};
  function pageForTable(table){for(const [page,tables] of Object.entries(tablePages))if(tables.includes(table))return page;return null;}
  let refreshTimer=null;
@@ -4306,7 +4306,7 @@ async function jtaLoadQueue(host, statusFilter, contentTypeFilter){
 async function jtaLoadAudit(host){
  host.innerHTML='<article class="jta-card">Carregando registros de auditoria…</article>';
  try{
-  const level=Number(await fetchAccessLevel());
+  const rawLevel=await fetchAccessLevel();const level=rawLevel===null||rawLevel===undefined?null:Number(rawLevel);
   const adminRows=await jtaQueryTable('jornatec_admin_audit','*',200);
   let roleRows=[],roleWarning='';
   if(level===0){
