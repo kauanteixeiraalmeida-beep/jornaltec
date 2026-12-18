@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
+  actions: write
   contents: read
   pages: write
   id-token: write
@@ -53,44 +53,50 @@ jobs:
       - name: Configurar GitHub Pages para publicação por Actions
         uses: actions/configure-pages@v5
 
-      - name: Aguardar o publicador antigo do GitHub Pages
+      - name: Impedir que o publicador Jekyll substitua o Vite
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
-            const deadline = Date.now() + 8 * 60 * 1000;
-            let foundLegacyRun = false;
+            const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+              owner,
+              repo,
+              per_page: 100
+            });
 
-            while (Date.now() < deadline) {
-              const { data } = await github.rest.actions.listWorkflowRunsForRepo({
-                owner,
-                repo,
-                per_page: 100
-              });
+            const legacyRun = data.workflow_runs.find((run) =>
+              run.path === "dynamic/pages/pages-build-deployment" &&
+              run.head_sha === context.sha &&
+              run.status !== "completed"
+            );
 
-              const legacyRun = data.workflow_runs.find((run) =>
-                run.path === "dynamic/pages/pages-build-deployment" &&
-                run.head_sha === context.sha
-              );
-
-              if (!legacyRun) {
-                if (!foundLegacyRun) {
-                  core.info("Nenhuma execução Jekyll para este commit; seguindo com o deploy Vite.");
-                  return;
-                }
-              } else {
-                foundLegacyRun = true;
-                core.info(`Publicação antiga: ${legacyRun.status} / ${legacyRun.conclusion || "em andamento"}.`);
-                if (legacyRun.status === "completed") {
-                  core.info("Publicação antiga finalizada. O pacote Vite será publicado por último.");
-                  return;
-                }
-              }
-
-              await new Promise((resolve) => setTimeout(resolve, 10000));
+            if (!legacyRun) {
+              core.info("Nenhuma publicação Jekyll ativa para este commit.");
+              return;
             }
 
-            core.setFailed("A publicação antiga do Pages não terminou em 8 minutos. O deploy Vite foi interrompido para evitar uma disputa entre versões.");
+            core.info(`Cancelando a publicação Jekyll concorrente #${legacyRun.id} para impedir que ela substitua o pacote Vite.`);
+            await github.rest.actions.cancelWorkflowRun({
+              owner,
+              repo,
+              run_id: legacyRun.id
+            });
+
+            const deadline = Date.now() + 120000;
+            while (Date.now() < deadline) {
+              const { data: current } = await github.rest.actions.getWorkflowRun({
+                owner,
+                repo,
+                run_id: legacyRun.id
+              });
+              if (current.status === "completed") {
+                core.info("Publicação Jekyll cancelada; somente o artefato Vite seguirá para o Pages.");
+                return;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+
+            core.setFailed("O publicador Jekyll não confirmou o cancelamento. O Vite não será publicado em concorrência.");
 
       - name: Preparar artefato do GitHub Pages
         uses: actions/upload-pages-artifact@v3
