@@ -236,7 +236,7 @@ console.log("OK: relatório da direção com contagens exatas e limites de audi�
 
 const suggestionsMigration = fs.readFileSync("sql/migrations/2026-12-18-reader-suggestions.sql", "utf8");
 assert.match(suggestionsMigration, /enable row level security/i, "Sugestões devem ter RLS habilitado.");
-assert.match(suggestionsMigration, /auth\\.uid\\(\\).*user_id/s, "Leitores só podem criar e consultar suas próprias sugestões.");
+assert.ok(suggestionsMigration.includes("auth.uid()") && suggestionsMigration.includes("user_id"), "Leitores só podem criar e consultar suas próprias sugestões.");
 assert.match(suggestionsMigration, /jornatec_can_administer_editorial/, "A leitura e moderação administrativa devem exigir permissão editorial.");
 assert.match(suggestionsMigration, /status = 'new'/, "O leitor não pode escolher o estado inicial da sugestão.");
 assert.ok(html.includes('id="public-suggestion-form"'), "O portal deve apresentar o formulário de sugestões.");
