@@ -133,14 +133,26 @@ console.log("OK: classificação pública de vídeos alinhada ao conteúdo real.
 
 
 
-assert.ok(html.includes("['author_name','Autor'],['author_email','E-mail'],['body','Comentário']"), "A tela de comentários deve usar os campos reais de autoria e conteúdo.");
-assert.ok(html.includes("['name','Nome'],['owner_id','Responsável (ID)']"), "A tela de categorias deve usar os campos reais name e owner_id.");
-assert.ok(html.includes("Comentários recebidos") && html.includes("Categorias cadastradas"), "As telas devem identificar corretamente as seções.");
-assert.ok(html.includes("data-jta-generic-search"), "As tabelas administrativas devem oferecer busca.");
-assert.ok(html.includes("const genericSearch=e.target.closest('[data-jta-generic-search]')"), "O botão de busca deve estar conectado ao manipulador de eventos.");
-assert.ok(html.includes("jtaLoadGenericTable(host,'comments'"), "A busca deve atualizar a listagem de comentários.");
-assert.ok(html.includes("jtaLoadGenericTable(host,'categories'"), "A busca deve atualizar a listagem de categorias.");
-assert.ok(html.includes("jtaLoadGenericTable(host,'documents'"), "A busca deve atualizar a listagem de arquivos.");
+const adminCategories = functionBody(html, "async function jtaLoadAdminCategories(host, search=''){");
+assert.ok(adminCategories.includes("from('categories').select('id,name,owner_id,created_at')"), "A gestão de categorias deve consultar os campos reais da tabela.");
+assert.ok(adminCategories.includes("r.owner_id===me"), "A interface só deve oferecer alteração das categorias pertencentes à conta conectada.");
+assert.ok(adminCategories.includes("data-jta-category-create"), "A tela deve permitir criar categorias persistentes.");
+const categoryActions = functionBody(html, "async function jtaHandleCategoryAction(target){");
+assert.ok(categoryActions.includes("target.dataset.jtaCategoryOwner!==me"), "A interface deve bloquear tentativas de alterar categorias de terceiros.");
+assert.ok(categoryActions.includes(".eq('owner_id',me)"), "Atualização e exclusão devem limitar a operação ao proprietário.");
+assert.ok(html.includes("async function jtaLoadAdminComments(host, search=''){"), "A caixa de comentários deve ter tela própria.");
+assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at')"), "A caixa de comentários deve usar os campos reais e não inventar status de moderação.");
+assert.ok(html.includes("jtaLoadAdminMedia(host, search='', kindFilter='all')"), "A biblioteca de mídia deve ter filtros por tipo.");
+assert.ok(html.includes("data-jta-media-search") && html.includes("data-jta-media-filter"), "Os filtros da biblioteca de mídia devem estar conectados.");
+assert.ok(html.includes("jtaLoadAdminVersions(host, search='')"), "O histórico deve permitir consultar snapshots.");
+assert.ok(html.includes("JSON.stringify(r.snapshot,null,2)"), "A tela de versões deve apresentar o snapshot armazenado.");
+assert.ok(html.includes("if(pageId==='comments')jtaLoadAdminComments("), "A busca deve atualizar a caixa de comentários.");
+assert.ok(html.includes("if(pageId==='categories')jtaLoadAdminCategories("), "A busca deve atualizar a gestão de categorias.");
+assert.ok(html.includes("if(pageId==='versions')jtaLoadAdminVersions("), "A busca deve atualizar o histórico de versões.");
+assert.ok(html.includes("if(id==='media'){jtaLoadAdminMedia(c);return;}"), "A rota de mídia deve abrir a biblioteca com filtros.");
+assert.ok(html.includes("if(id==='categories'){jtaLoadAdminCategories(c);return;}"), "A rota de categorias deve abrir sua gestão própria.");
+assert.ok(html.includes("if(id==='comments'){jtaLoadAdminComments(c);return;}"), "A rota de comentários deve abrir sua caixa própria.");
+assert.ok(html.includes("if(id==='versions'){jtaLoadAdminVersions(c);return;}"), "A rota de versões deve abrir o visualizador de snapshots.");
 
 
 const editorialQueue = functionBody(html, "async function jtaLoadQueue(host, statusFilter, contentTypeFilter){");
