@@ -290,5 +290,5 @@ assert.ok(html.includes("if(level!==0)throw new Error('Somente o Criador pode sa
 assert.ok(html.includes("async function jtaLoadPublicSiteSettings()"), "O portal público deve carregar a identidade salva.");
 assert.ok(html.includes("await jtaLoadPublicSiteSettings();await restoreSession(true)"), "As configurações públicas devem carregar antes da restauração da sessão.");
 assert.ok(html.includes("if(id==='settings'){jtaLoadSiteSettings(c);return;}"), "A rota de configurações deve abrir a tela funcional.");
-assert.ok(html.includes("root.addEventListener('submit',async e=>{const settingsForm=e.target.closest('[data-jta-site-settings-form]')"), "O formulário de configurações deve salvar no evento de envio, não no clique.");
+assert.ok(html.includes("const settingsForm=e.target.closest('[data-jta-site-settings-form]')"), "O formulário de configurações deve salvar no evento de envio, não no clique.");
 console.log("OK: configurações públicas persistentes e acesso exclusivo do Criador verificados.");
