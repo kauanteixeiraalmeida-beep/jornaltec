@@ -267,7 +267,9 @@ assert.ok(html.includes("async function jtaLoadImageConsents(host)"), "A área d
 assert.ok(html.includes("async function jtaSaveImageConsent(form)"), "A área deve cadastrar autorizações.");
 assert.ok(html.includes("async function jtaUpdateImageConsent(button)"), "A área deve permitir atualizar a situação da autorização.");
 assert.ok(html.includes("if(id==='consent'){jtaLoadImageConsents(c);return;}"), "A rota de autorizações deve abrir o módulo.");
-assert.ok(html.includes("if(id==='highlights'){jtaLoadSiteSettings(c);return;}"), "A gestão de destaques deve reutilizar os campos persistentes da home.");
+assert.ok(html.includes("async function jtaLoadHighlights(host)"), "A gestão de destaques deve ter uma tela própria.");
+assert.ok(html.includes("async function jtaSaveHighlights(form)"), "A gestão de destaques deve salvar os campos persistentes da home.");
+assert.ok(html.includes("if(id==='highlights'){jtaLoadHighlights(c);return;}"), "A rota de destaques deve abrir sua tela funcional.");
 assert.ok(html.includes("async function jtaLoadAudience(host)"), "O relatório deve calcular indicadores reais.");
 assert.ok(html.includes("async function jtaLoadSessions(host)"), "A tela de acessos deve mostrar dados reais de autenticação.");
 assert.ok(html.includes("'jornatec_image_consents'") && html.includes("'jornatec_site_settings'") && html.includes("'jornatec_reader_suggestions'"), "A exportação administrativa deve incluir os novos registros persistentes.");
