@@ -270,6 +270,8 @@ assert.ok(html.includes("if(id==='consent'){jtaLoadImageConsents(c);return;}"), 
 assert.ok(html.includes("if(id==='highlights'){jtaLoadSiteSettings(c);return;}"), "A gestão de destaques deve reutilizar os campos persistentes da home.");
 assert.ok(html.includes("async function jtaLoadAudience(host)"), "O relatório deve calcular indicadores reais.");
 assert.ok(html.includes("async function jtaLoadSessions(host)"), "A tela de acessos deve mostrar dados reais de autenticação.");
+assert.ok(html.includes("'jornatec_image_consents'") && html.includes("'jornatec_site_settings'") && html.includes("'jornatec_reader_suggestions'"), "A exportação administrativa deve incluir os novos registros persistentes.");
+
 const inviteFunction = fs.readFileSync("supabase/functions/jornatec-admin-invites/index.ts", "utf8");
 assert.match(inviteFunction, /jornatec_is_creator/);
 assert.match(inviteFunction, /auth\.admin\.inviteUserByEmail/);
