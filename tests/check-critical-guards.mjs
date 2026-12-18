@@ -143,7 +143,7 @@ assert.ok(categoryActions.includes(".eq('owner_id',me)"), "Atualização e exclu
 assert.ok(html.includes("async function jtaLoadAdminComments(host, search=''){"), "A caixa de comentários deve ter tela própria.");
 assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at')"), "A caixa de comentários deve usar os campos reais e não inventar status de moderação.");
 assert.ok(html.includes("jtaLoadAdminMedia(host, search='', kindFilter='all')"), "A biblioteca de mídia deve ter filtros por tipo.");
-assert.ok(html.includes("data-jta-media-search") && html.includes("data-jta-media-filter"), "Os filtros da biblioteca de mídia devem estar conectados.");
+assert.ok(html.includes("data-jta-media-search") && html.includes('id="jta-media-filter"'), "Os filtros da biblioteca de mídia devem estar conectados.");
 assert.ok(html.includes("jtaLoadAdminVersions(host, search='')"), "O histórico deve permitir consultar snapshots.");
 assert.ok(html.includes("JSON.stringify(r.snapshot,null,2)"), "A tela de versões deve apresentar o snapshot armazenado.");
 assert.ok(html.includes("if(pageId==='comments')jtaLoadAdminComments("), "A busca deve atualizar a caixa de comentários.");
