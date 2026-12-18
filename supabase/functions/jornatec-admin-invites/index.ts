@@ -1,0 +1,38 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {"Access-Control-Allow-Origin":"https://kauanteixeiraalmeida-beep.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
+function reply(status: number, body: unknown) { return new Response(JSON.stringify(body), { status, headers: cors }); }
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply(405, { error: "Método não permitido." });
+  try {
+    const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if(!url||!anon||!service) throw new Error("Configuração segura do Supabase incompleta.");
+    const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");if(!token)return reply(401,{error:"Sessão obrigatória."});
+    const userClient=createClient(url,anon,{global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:userData,error:userError}=await userClient.auth.getUser(token);if(userError||!userData.user)return reply(401,{error:"Sessão inválida ou expirada."});
+    const {data:isCreator,error:creatorError}=await userClient.rpc("jornatec_is_creator");if(creatorError)throw creatorError;if(isCreator!==true)return reply(403,{error:"Somente a conta Criador pode gerenciar convites."});
+    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});const body=await req.json().catch(()=>({}));const action=String(body.action||"list");
+    if(action==="list"){
+      const [{data:authResult,error:listError},{data:roles,error:rolesError}]=await Promise.all([admin.auth.admin.listUsers({page:1,perPage:1000}),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
+      if(listError)throw listError;if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
+      const users=(authResult.users||[]).map((u:any)=>{const role:any=roleMap.get(u.id);return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:u.banned_until?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
+      return reply(200,{users});
+    }
+    if(action==="invite"){
+      const email=String(body.email||"").trim().toLowerCase(),roleName=String(body.role_name||"").trim(),level=Number(body.level),displayName=String(body.display_name||"").trim();
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return reply(400,{error:"Informe um e-mail válido."});
+      if(!Number.isInteger(level)||level<1||level>5)return reply(400,{error:"Escolha um nível de acesso entre 1 e 5. O nível Criador não pode ser convidado."});
+      if(!roleName||roleName.length>80||displayName.length>100)return reply(400,{error:"Informe um cargo de até 80 caracteres e um nome de até 100 caracteres."});
+      const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{data:displayName?{display_name:displayName}:{},redirectTo:"https://kauanteixeiraalmeida-beep.github.io/jornaltec/"});if(inviteError)throw inviteError;
+      const invitedUser=invited.user;if(!invitedUser?.id)throw new Error("O Supabase não retornou o identificador da conta convidada.");
+      const {data:creatorAccount,error:creatorLookupError}=await admin.from("jornatec_creator_account").select("user_id").eq("user_id",invitedUser.id).maybeSingle();if(creatorLookupError)throw creatorLookupError;
+      if(creatorAccount){await admin.auth.admin.deleteUser(invitedUser.id);throw new Error("A conta Criador não pode ser alterada por convite.");}
+      const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:invitedUser.id,level,role_name:roleName,assigned_by:userData.user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      if(roleError){await admin.auth.admin.deleteUser(invitedUser.id);throw roleError;}
+      const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:invitedUser.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName});if(auditError)console.error("Falha ao registrar auditoria de convite:",auditError.message);
+      return reply(200,{ok:true,user:{id:invitedUser.id,email,level,role_name:roleName,status:"convite enviado"},audit_warning:auditError?"Convite enviado, mas o histórico de cargos não foi registrado.":null});
+    }
+    return reply(400,{error:"Ação não reconhecida."});
+  }catch(error){console.error("jornatec-admin-invites:",error);return reply(400,{error:error instanceof Error?error.message:"Falha ao processar solicitação."});}
+});
