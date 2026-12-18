@@ -253,3 +253,16 @@ assert.ok(html.includes('data-jta-event-edit='), "Os eventos próprios devem apr
 assert.ok(html.includes(".eq('id',id).eq('owner_id',user.id).select('id')"), "A edição deve restringir a atualização ao responsável autenticado.");
 assert.ok(html.includes("Somente o responsável pelo evento pode editá-lo."), "A interface deve explicar a restrição de edição por proprietário.");
 console.log("OK: edição de eventos e enquetes limitada ao responsável autenticado.");
+
+const siteSettingsMigration = fs.readFileSync("sql/migrations/2026-12-17-jornatec-site-settings.sql", "utf8");
+assert.match(siteSettingsMigration, /enable row level security/i);
+assert.match(siteSettingsMigration, /jornatec_is_creator\(\)/);
+assert.match(siteSettingsMigration, /grant select .* to anon, authenticated/i);
+assert.ok(html.includes("async function jtaLoadSiteSettings(host)"), "A tela de configurações precisa consultar o registro persistente.");
+assert.ok(html.includes("async function jtaSaveSiteSettings(form)"), "A tela precisa salvar as configurações no Supabase.");
+assert.ok(html.includes(".from('jornatec_site_settings').update("), "O salvamento deve atualizar a tabela persistente.");
+assert.ok(html.includes("if(level!==0)throw new Error('Somente o Criador pode salvar"), "A interface deve restringir a alteração ao Criador.");
+assert.ok(html.includes("async function jtaLoadPublicSiteSettings()"), "O portal público deve carregar a identidade salva.");
+assert.ok(html.includes("await jtaLoadPublicSiteSettings();await restoreSession(true)"), "As configurações públicas devem carregar antes da restauração da sessão.");
+assert.ok(html.includes("if(id==='settings'){jtaLoadSiteSettings(c);return;}"), "A rota de configurações deve abrir a tela funcional.");
+console.log("OK: configurações públicas persistentes e acesso exclusivo do Criador verificados.");
