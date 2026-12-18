@@ -2835,6 +2835,7 @@ async function enterSession(user){
   setLock(false);applyP();await refresh();
   await loadPublicDocuments();
   await loadPublicEvents();
+  if(window.jtaLoadMySuggestions)await window.jtaLoadMySuggestions();
   renderPublicLatest(window.jtPublicDocs||[]);renderPublicInterviewCards(window.jtPublicDocs||[]);
   if($('jt-dedicated-archive')&&!$('jt-dedicated-archive').hidden)renderDedicatedArchive();
   startNotifications();chatInit();await startRealtime();
@@ -4626,6 +4627,7 @@ async function jtaLoadMySuggestions(){
  host.innerHTML=(data||[]).length?'<h3 style="font:700 16px Georgia,serif;color:#183650;margin:4px 0">Suas sugestões</h3>'+(data||[]).map(r=>'<div class="jt-my-suggestion"><b>'+adminEscape(r.title)+'</b><small>'+adminEscape(labels[r.status]||r.status)+' · '+(r.created_at?new Date(r.created_at).toLocaleDateString('pt-BR'):'')+'</small></div>').join(''):'';
  }catch(e){host.textContent='Não foi possível consultar suas sugestões: '+(e.message||e);}
 }
+window.jtaLoadMySuggestions=jtaLoadMySuggestions;
 document.addEventListener('submit',async e=>{
  const form=e.target.closest('#public-suggestion-form');if(!form)return;e.preventDefault();
  const status=document.getElementById('public-suggestion-status'),button=form.querySelector('button[type=submit]');
