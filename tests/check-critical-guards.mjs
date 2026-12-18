@@ -282,7 +282,7 @@ assert.ok(html.includes("async function jtaLoadInvites(host)"), "A tela de convi
 assert.ok(html.includes("async function jtaSubmitInvite(form)"), "A tela de convites deve enviar convites pelo Supabase Auth.");
 assert.ok(html.includes("sb.functions.invoke('jornatec-admin-invites'"), "O frontend deve chamar a Edge Function de convites.");
 assert.ok(html.includes("if(id==='invites'){jtaLoadInvites(c);return;}"), "A rota de convites deve abrir o módulo funcional.");
-assert.ok(html.includes("root.addEventListener('submit',async e=>{const inviteForm="), "O formulário de convites deve ser enviado pelo evento submit.");
+assert.ok(html.includes("const inviteForm=e.target.closest('[data-jta-invite-form]')"), "O formulário de convites deve ser enviado pelo evento submit.");
 
 assert.ok(html.includes("async function jtaSaveSiteSettings(form)"), "A tela precisa salvar as configurações no Supabase.");
 assert.ok(html.includes(".from('jornatec_site_settings').update("), "O salvamento deve atualizar a tabela persistente.");
