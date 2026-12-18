@@ -246,3 +246,10 @@ assert.ok(html.includes("if(id==='suggestions'){jtaLoadAdminSuggestions(c);retur
 assert.ok(html.includes("data-jta-suggestion-status") && html.includes("reviewed_by:user.id"), "A equipe deve conseguir moderar sugestões com registro do responsável.");
 assert.ok(html.includes("jtaLoadMySuggestions"), "O leitor deve conseguir acompanhar o estado das próprias sugestões.");
 console.log("OK: sugestões de leitores com RLS, envio autenticado e moderação administrativa.");
+
+
+assert.ok(html.includes("select('id,owner_id,type,title,text,theme,created_at,event_options(id,event_id,text,votes)')"), "A administração deve carregar o responsável real de cada evento.");
+assert.ok(html.includes('data-jta-event-edit='), "Os eventos próprios devem apresentar a ação de edição.");
+assert.ok(html.includes(".eq('id',id).eq('owner_id',user.id).select('id')"), "A edição deve restringir a atualização ao responsável autenticado.");
+assert.ok(html.includes("Somente o responsável pelo evento pode editá-lo."), "A interface deve explicar a restrição de edição por proprietário.");
+console.log("OK: edição de eventos e enquetes limitada ao responsável autenticado.");
