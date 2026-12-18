@@ -233,3 +233,16 @@ assert.ok(html.includes("director:['Relatório da direção','Indicadores reais 
 console.log("OK: relatório da direção com contagens exatas e limites de audiência explícitos.");
 
 
+
+const suggestionsMigration = fs.readFileSync("sql/migrations/2026-12-18-reader-suggestions.sql", "utf8");
+assert.match(suggestionsMigration, /enable row level security/i, "Sugestões devem ter RLS habilitado.");
+assert.match(suggestionsMigration, /auth\\.uid\\(\\).*user_id/s, "Leitores só podem criar e consultar suas próprias sugestões.");
+assert.match(suggestionsMigration, /jornatec_can_administer_editorial/, "A leitura e moderação administrativa devem exigir permissão editorial.");
+assert.match(suggestionsMigration, /status = 'new'/, "O leitor não pode escolher o estado inicial da sugestão.");
+assert.ok(html.includes('id="public-suggestion-form"'), "O portal deve apresentar o formulário de sugestões.");
+assert.ok(html.includes("from('jornatec_reader_suggestions').insert({user_id:user.id,title,body,status:'new'})"), "O formulário deve persistir sugestões no Supabase vinculadas ao usuário autenticado.");
+assert.ok(html.includes("async function jtaLoadAdminSuggestions(host)"), "A administração deve carregar a caixa de sugestões real.");
+assert.ok(html.includes("if(id==='suggestions'){jtaLoadAdminSuggestions(c);return;}"), "A rota de sugestões deve abrir sua tela funcional.");
+assert.ok(html.includes("data-jta-suggestion-status") && html.includes("reviewed_by:user.id"), "A equipe deve conseguir moderar sugestões com registro do responsável.");
+assert.ok(html.includes("jtaLoadMySuggestions"), "O leitor deve conseguir acompanhar o estado das próprias sugestões.");
+console.log("OK: sugestões de leitores com RLS, envio autenticado e moderação administrativa.");
