@@ -188,7 +188,7 @@ assert.ok(editorialActionHandler.includes("target.disabled=false;throw error"), 
 
 assert.ok(html.includes("interview.style.display=show?'grid':'none'"), "Os campos de entrevista devem aparecer somente quando o tipo Entrevista for selecionado.");
 assert.ok(html.includes("announcement.style.display=show?'grid':'none'"), "Os campos de comunicado devem aparecer somente quando o tipo Comunicado for selecionado.");
-const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const form=e.target.closest('[data-jta-queue-create]')");
+const queueSubmitStart = html.indexOf("root.addEventListener('submit',async e=>{const categoryForm=e.target.closest('[data-jta-category-create]')");
 const queueSubmitEnd = html.indexOf("root.addEventListener('click'", queueSubmitStart);
 assert.notEqual(queueSubmitStart, -1, "O salvamento da fila editorial não foi encontrado.");
 const queueSubmit = html.slice(queueSubmitStart, queueSubmitEnd);
