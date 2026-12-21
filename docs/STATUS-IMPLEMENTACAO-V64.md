@@ -56,3 +56,11 @@
 
 
 Validação adicional V65: as verificações de proteção da interface foram atualizadas para exigir a RPC de moderação reversível, os campos de estado reais e os controles de ocultação/restauração. A migração correspondente já foi aplicada e verificada no projeto Supabase conectado.
+
+
+
+## Correção adicional V65 — integridade da exportação anual
+
+- A paginação agora usa a data e o ID como ordenação determinística, evitando duplicação ou omissão quando vários registros compartilham o mesmo timestamp.
+- O limite de 10.000 registros por tabela agora permite exportar exatamente 10.000; só interrompe se houver registros adicionais.
+- Foram adicionados testes estáticos para a ordenação estável e para o limite exato.
