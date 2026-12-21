@@ -57,15 +57,22 @@ async function renderBeta(host) {
 async function readYearTable(client, table, timeColumn, start, end) {
   const rows = [];
   const pageSize = 500;
-  for (let offset = 0; offset < 10000; offset += pageSize) {
+  for (let offset = 0; offset <= 10000; offset += pageSize) {
     const { data, error } = await client.from(table).select("*")
       .gte(timeColumn, start).lt(timeColumn, end)
-      .order(timeColumn, { ascending: true }).range(offset, offset + pageSize - 1);
+      .order(timeColumn, { ascending: true }).order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
     if (error) throw new Error(`${table}: ${error.message}`);
+    // A ordenação secundária por ID mantém a paginação estável quando
+    // muitos registros compartilham o mesmo timestamp.
+    if (offset === 10000) {
+      if (data?.length) throw new Error(`${table}: limite de 10.000 registros por tabela atingido; exportação interrompida para não gerar arquivo incompleto.`);
+      return rows;
+    }
     rows.push(...(data ?? []));
     if (!data || data.length < pageSize) return rows;
   }
-  throw new Error(`${table}: limite de 10.000 registros por tabela atingido; exportação interrompida para não gerar arquivo incompleto.`);
+  return rows;
 }
 
 async function exportSchoolYear(host, form) {
