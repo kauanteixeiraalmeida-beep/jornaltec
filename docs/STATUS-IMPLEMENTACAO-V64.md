@@ -44,3 +44,12 @@
 - `Encerrar ano letivo` agora gera um pacote JSON filtrado por ano com publicações, eventos, comentários, fila, versões, lixeira, auditoria, sugestões e autorizações. A exportação é exclusiva do Criador, pagina resultados e interrompe a operação se atingir o limite para não entregar um arquivo incompleto.
 - A exportação é somente de preservação: não exclui, arquiva nem altera os registros originais. O encerramento institucional definitivo continua exigindo uma política de retenção e fluxo aprovados.
 - Testes estáticos dedicados cobrem roteamento, proteção por cargo, filtro anual e ausência de operações destrutivas.
+
+
+## V65 — moderação reversível de comentários
+
+- Adicionadas colunas de estado de moderação sem remover conteúdo existente.
+- A leitura autenticada agora exclui comentários ocultos dos leitores, mantendo a consulta administrativa autorizada.
+- A RPC `jornatec_moderate_comment` valida a permissão editorial no servidor, permite ocultar/restaurar e grava a ação na auditoria administrativa.
+- A Central Administrativa permite pesquisar, ocultar e restaurar comentários, com nota de moderação opcional.
+- A migração é aditiva e não apaga comentários.
