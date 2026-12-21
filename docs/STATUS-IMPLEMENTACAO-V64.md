@@ -36,3 +36,11 @@
 - O GitHub Actions executou `npm install`, `npm run check:syntax` e `npm run build` com sucesso nos commits de validação anteriores. A validação deve ser repetida após cada nova alteração.
 - Ainda não foi feito teste ponta a ponta pelo navegador com uma conta real.
 - Antes da publicação, testar login, recuperação de sessão, cadastro, cargos, documentos, chat, enquetes e fluxo editorial.
+
+
+## Complemento V65 — telas finais da Central Administrativa
+
+- `Recursos beta` agora apresenta um painel de prontidão baseado no que está conectado de verdade; não oferece alternâncias fictícias sem armazenamento centralizado.
+- `Encerrar ano letivo` agora gera um pacote JSON filtrado por ano com publicações, eventos, comentários, fila, versões, lixeira, auditoria, sugestões e autorizações. A exportação é exclusiva do Criador, pagina resultados e interrompe a operação se atingir o limite para não entregar um arquivo incompleto.
+- A exportação é somente de preservação: não exclui, arquiva nem altera os registros originais. O encerramento institucional definitivo continua exigindo uma política de retenção e fluxo aprovados.
+- Testes estáticos dedicados cobrem roteamento, proteção por cargo, filtro anual e ausência de operações destrutivas.
