@@ -53,3 +53,6 @@
 - A RPC `jornatec_moderate_comment` valida a permissão editorial no servidor, permite ocultar/restaurar e grava a ação na auditoria administrativa.
 - A Central Administrativa permite pesquisar, ocultar e restaurar comentários, com nota de moderação opcional.
 - A migração é aditiva e não apaga comentários.
+
+
+Validação adicional V65: as verificações de proteção da interface foram atualizadas para exigir a RPC de moderação reversível, os campos de estado reais e os controles de ocultação/restauração. A migração correspondente já foi aplicada e verificada no projeto Supabase conectado.
