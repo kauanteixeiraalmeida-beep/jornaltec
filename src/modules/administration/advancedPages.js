@@ -21,14 +21,14 @@ const archiveTables = Object.freeze([
 ]);
 
 async function creatorContext() {
-  if (typeof window.fetchAccessLevel !== "function") throw new Error("Não foi possível validar seu nível de acesso.");
-  const level = await window.fetchAccessLevel();
-  if (Number(level) !== 0) throw new Error("Esta operação é exclusiva da conta Criador.");
-  const client = window.jtaGetSupabaseClient?.() ?? window.supabaseClient;
+  const client = window.jtaGetSupabaseClient?.();
   if (!client) throw new Error("A conexão autenticada com o Supabase não está disponível.");
-  const { data: { user }, error } = await client.auth.getUser();
-  if (error) throw error;
+  const { data: { user }, error: userError } = await client.auth.getUser();
+  if (userError) throw userError;
   if (!user) throw new Error("Sua sessão expirou. Entre novamente.");
+  const { data: isCreator, error: guardError } = await client.rpc("jornatec_is_creator");
+  if (guardError) throw guardError;
+  if (isCreator !== true) throw new Error("Esta operação é exclusiva da conta Criador.");
   return { client, user };
 }
 
