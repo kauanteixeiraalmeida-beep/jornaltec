@@ -25,3 +25,10 @@ test("school-year export is creator-only, year-filtered and non-destructive", ()
   assert.doesNotMatch(moduleSource, /\.delete\(/);
   assert.doesNotMatch(moduleSource, /\.update\(/);
 });
+
+test("year archive pagination is stable and accepts exactly 10,000 rows", () => {
+  assert.match(moduleSource, /\.order\(timeColumn, \{ ascending: true \}\)\.order\("id", \{ ascending: true \}\)/);
+  assert.match(moduleSource, /offset <= 10000/);
+  assert.match(moduleSource, /if \(offset === 10000\)/);
+  assert.match(moduleSource, /if \(data\?\.length\) throw new Error/);
+});
