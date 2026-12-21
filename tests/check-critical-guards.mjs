@@ -141,7 +141,9 @@ const categoryActions = functionBody(html, "async function jtaHandleCategoryActi
 assert.ok(categoryActions.includes("target.dataset.jtaCategoryOwner!==me"), "A interface deve bloquear tentativas de alterar categorias de terceiros.");
 assert.ok(categoryActions.includes(".eq('owner_id',me)"), "Atualização e exclusão devem limitar a operação ao proprietário.");
 assert.ok(html.includes("async function jtaLoadAdminComments(host, search=''){"), "A caixa de comentários deve ter tela própria.");
-assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at')"), "A caixa de comentários deve usar os campos reais e não inventar status de moderação.");
+assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at,is_hidden,moderation_note,moderated_at')"), "A caixa de comentários deve consultar os campos reais de moderação.");
+assert.ok(html.includes("jornatec_moderate_comment"), "A moderação deve usar a RPC protegida pelo servidor.");
+assert.ok(html.includes("data-jta-comment-moderate"), "A interface deve permitir ocultar e restaurar comentários.");
 assert.ok(html.includes("jtaLoadAdminMedia(host, search='', kindFilter='all')"), "A biblioteca de mídia deve ter filtros por tipo.");
 assert.ok(html.includes("data-jta-media-search") && html.includes('id="jta-media-filter"'), "Os filtros da biblioteca de mídia devem estar conectados.");
 assert.ok(html.includes("jtaLoadAdminVersions(host, search='')"), "O histórico deve permitir consultar snapshots.");
