@@ -82,6 +82,10 @@ test("site settings expansion proposal keeps private controls behind Creator-onl
   assert.match(proposal, /revoke all on public\.jornatec_site_controls from public, anon, authenticated/);
   assert.match(proposal, /using \(public\.jornatec_is_creator\(\)\)/);
   assert.match(proposal, /with check \(public\.jornatec_is_creator\(\)\)/);
+  assert.match(proposal, /case[\s\S]*when jsonb_typeof\(social_links\) = 'array'[\s\S]*else false[\s\S]*end/);
+  assert.match(proposal, /case[\s\S]*when jsonb_typeof\(allowed_upload_types\) = 'array'[\s\S]*else false[\s\S]*end/);
+  assert.doesNotMatch(proposal, /jsonb_typeof\(social_links\) = 'array' and jsonb_array_length/);
+  assert.doesNotMatch(proposal, /jsonb_typeof\(allowed_upload_types\) = 'array' and jsonb_array_length/);
   assert.doesNotMatch(proposal, /to anon[\s\S]*jornatec_site_controls/);
 });
 
