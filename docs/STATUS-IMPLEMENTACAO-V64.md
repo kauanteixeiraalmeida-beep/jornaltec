@@ -64,3 +64,10 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A paginação agora usa a data e o ID como ordenação determinística, evitando duplicação ou omissão quando vários registros compartilham o mesmo timestamp.
 - O limite de 10.000 registros por tabela agora permite exportar exatamente 10.000; só interrompe se houver registros adicionais.
 - Foram adicionados testes estáticos para a ordenação estável e para o limite exato.
+
+
+## Biblioteca de mídia — transparência de contagem
+
+- A consulta solicita a contagem exata de registros visíveis pela RLS, separando-a dos 500 metadados mais recentes carregados para a tela.
+- A interface informa que busca e filtros operam apenas nessa amostra; os totais por tipo são identificados como métricas da amostra, evitando apresentá-los como totais globais.
+- Exclusão e movimentação de arquivos continuam desabilitadas até existir vínculo inequívoco entre cada registro e seu bucket/caminho no Storage.
