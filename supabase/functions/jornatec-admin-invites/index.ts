@@ -39,15 +39,28 @@ Deno.serve(async (req: Request) => {
       const [{data:target,error:targetError},{data:creatorAccount,error:creatorLookupError},{data:oldRole,error:oldRoleError}]=await Promise.all([
         admin.auth.admin.getUserById(targetId),
         admin.from("jornatec_creator_account").select("user_id").eq("user_id",targetId).maybeSingle(),
-        admin.from("jornatec_user_roles").select("level,role_name").eq("user_id",targetId).maybeSingle()
+        admin.from("jornatec_user_roles").select("user_id,level,role_name,assigned_by,updated_at").eq("user_id",targetId).maybeSingle()
       ]);
       if(targetError)throw targetError;if(!target?.user) return reply(404,{error:"Conta não encontrada."});
       if(creatorLookupError)throw creatorLookupError;if(creatorAccount)return reply(403,{error:"A conta Criador é protegida e não pode ser alterada."});
       if(oldRoleError)throw oldRoleError;
-      const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:targetId,level,role_name:roleName,assigned_by:userData.user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      const roleWriteAt=new Date().toISOString();
+      const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:targetId,level,role_name:roleName,assigned_by:userData.user.id,updated_at:roleWriteAt},{onConflict:"user_id"});
       if(roleError)throw roleError;
       const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:targetId,old_level:oldRole?.level??5,new_level:level,old_role_name:oldRole?.role_name??"Leitor (padrão)",new_role_name:roleName});
-      return reply(200,{ok:true,user:{id:targetId,email:target.user.email||"",level,role_name:roleName},audit_warning:auditError?"Cargo atualizado, mas o histórico de cargos não foi registrado.":null});
+      if(auditError){
+        // Reverte apenas se a linha ainda tiver o timestamp gravado por esta
+        // solicitação, evitando sobrescrever uma alteração concorrente.
+        const rollback=oldRole
+          ? await admin.from("jornatec_user_roles").update({level:oldRole.level,role_name:oldRole.role_name,assigned_by:oldRole.assigned_by,updated_at:oldRole.updated_at}).eq("user_id",targetId).eq("updated_at",roleWriteAt).select("user_id")
+          : await admin.from("jornatec_user_roles").delete().eq("user_id",targetId).eq("updated_at",roleWriteAt).select("user_id");
+        if(rollback.error||!rollback.data?.length){
+          console.error("Falha ao reverter cargo sem auditoria:",rollback.error?.message||"A linha mudou antes da reversão.");
+          return reply(500,{error:"O histórico de cargos falhou e não foi possível confirmar a reversão. Verifique o cargo da conta antes de tentar novamente.",audit_warning:auditError.message,rollback_warning:rollback.error?.message||"A linha foi alterada por outra operação."});
+        }
+        return reply(500,{error:"A alteração de cargo foi revertida porque não foi possível registrar o histórico.",audit_warning:auditError.message});
+      }
+      return reply(200,{ok:true,user:{id:targetId,email:target.user.email||"",level,role_name:roleName},audit_warning:null});
     }
     if(action==="invite"){
       const email=String(body.email||"").trim().toLowerCase(),roleName=String(body.role_name||"").trim(),level=Number(body.level),displayName=String(body.display_name||"").trim();
