@@ -108,9 +108,9 @@ assert.ok(permissionMatrix.includes("não fornecem regras por cargo"), "A matriz
 console.log("OK: nível de leitor e matriz de permissões administrativa verificados.");
 
 const auditPage = functionBody(html, "async function jtaLoadAudit(host){");
-assert.ok(auditPage.includes("jtaQueryTable('jornatec_admin_audit','*',200)"), "A auditoria deve consultar os registros administrativos.");
+assert.ok(auditPage.includes("jtaQueryTable('jornatec_admin_audit','*',201)"), "A auditoria deve consultar os registros administrativos.");
 assert.ok(auditPage.includes("if(level===0)"), "O histórico de cargos deve respeitar a restrição de leitura exclusiva do Criador.");
-assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A auditoria do Criador deve incluir alterações de cargos.");
+assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',201)"), "A auditoria do Criador deve incluir alterações de cargos.");
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
 assert.ok(auditPage.includes("rawLevel===null||rawLevel===undefined?null:Number(rawLevel)"), "A auditoria não pode converter ausência de cargo em nível 0.");
 assert.ok(auditPage.includes("if(level===0)"), "A leitura do histórico de cargos deve exigir nível Criador confirmado.");
