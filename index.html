@@ -4764,8 +4764,16 @@ async function jtaLoadPublicSiteSettings(){
  try{
   const {data,error}=await supabaseClient.from('jornatec_site_settings').select('public_title,tagline,homepage_message,homepage_highlights,theme').eq('id',true).maybeSingle();
   if(error)throw error;if(!data)return;
+  const publicTitle=String(data.public_title||'JornalTec').trim()||'JornalTec',publicTagline=String(data.tagline||'As notícias da nossa comunidade escolar.').trim()||'As notícias da nossa comunidade escolar.';
   const title=document.querySelector('.jt-public-brand h1'),tagline=document.querySelector('.jt-public-brand p');
-  if(title)title.textContent=data.public_title||'JornalTec';if(tagline)tagline.textContent=data.tagline||'As notícias da nossa comunidade escolar.';
+  if(title)title.textContent=publicTitle;if(tagline)tagline.textContent=publicTagline;
+  document.title=publicTitle+' — '+publicTagline;
+  const setMeta=(selector,attribute,value)=>{let node=document.head.querySelector(selector);if(!node){node=document.createElement('meta');const match=selector.match(/\[(name|property)="([^"]+)"\]/);if(match)node.setAttribute(match[1],match[2]);document.head.appendChild(node);}node.setAttribute(attribute,value);};
+  setMeta('meta[name="description"]','content',publicTagline);
+  setMeta('meta[property="og:title"]','content',publicTitle);
+  setMeta('meta[property="og:description"]','content',publicTagline);
+  setMeta('meta[name="twitter:title"]','content',publicTitle);
+  setMeta('meta[name="twitter:description"]','content',publicTagline);
   document.documentElement.dataset.theme=data.theme==='dark'?'dark':data.theme==='light'?'light':'classic';
   let message=document.getElementById('jt-site-home-message');
   if(data.homepage_message){if(!message){message=document.createElement('p');message.id='jt-site-home-message';message.style.cssText='max-width:1100px;margin:0 auto 14px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:600';const hero=document.querySelector('.jt-public-hero');hero?.after(message);}if(message)message.textContent=data.homepage_message;}else message?.remove();
