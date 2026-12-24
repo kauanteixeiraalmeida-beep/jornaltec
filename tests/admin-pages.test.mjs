@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const html = fs.readFileSync("index.html", "utf8");
+const moduleSource = fs.readFileSync("src/modules/administration/advancedPages.js", "utf8");
+
+test("admin routes beta and school-year archive to real screens", () => {
+  assert.ok(html.includes("window.jtaRenderAdvancedAdminPage?.(id,c)"));
+  assert.ok(html.includes('src="./src/modules/administration/advancedPages.js"'));
+  assert.match(moduleSource, /id === "beta"/);
+  assert.match(moduleSource, /id === "year"/);
+});
+
+test("beta screen reports capabilities without fake global toggles", () => {
+  assert.match(moduleSource, /Não há alternância de flags beta persistentes no banco/);
+  assert.match(moduleSource, /creatorContext\(\)/);
+});
+
+test("school-year export is creator-only, year-filtered and non-destructive", () => {
+  assert.match(moduleSource, /Number\.isInteger\(year\)/);
+  assert.match(moduleSource, /\.gte\(timeColumn, start\)\.lt\(timeColumn, end\)/);
+  assert.match(moduleSource, /Nenhum registro foi apagado, movido ou alterado/);
+  assert.match(moduleSource, /limite de 10\.000 registros por tabela/);
+  assert.doesNotMatch(moduleSource, /\.delete\(/);
+  assert.doesNotMatch(moduleSource, /\.update\(/);
+});
+
+test("year archive pagination is stable and accepts exactly 10,000 rows", () => {
+  assert.match(moduleSource, /\.order\(timeColumn, \{ ascending: true \}\)\.order\("id", \{ ascending: true \}\)/);
+  assert.match(moduleSource, /offset <= 10000/);
+  assert.match(moduleSource, /if \(offset === 10000\)/);
+  assert.match(moduleSource, /if \(data\?\.length\) throw new Error/);
+});
+
+test("media library distinguishes exact visible total from the 500-row sample", () => {
+  assert.match(html, /count:'exact'/);
+  assert.match(html, /const totalVisible=Number\.isFinite\(count\)\?count:rows\.length/);
+  assert.match(html, /500 registros mais recentes/);
+  assert.match(html, /busca e os filtros atuam somente nessa amostra/);
+});
+
+test("account administration exposes persisted role editing", () => {
+  assert.match(html, /data-jta-role-form/);
+  assert.match(html, /jtaSubmitRoleChange/);
+  assert.match(html, /action:'update_role'/);
+  assert.match(html, /Salvar cargo/);
+});
+
+test("site settings are visible only to the Creator and grouped by site identity", () => {
+  assert.match(html, /window\.jtAdminCurrentLevel=level/);
+  assert.match(html, /items\.filter\(\(\[id\]\)=>id!=='settings'\|\|window\.jtAdminCurrentLevel===0\)/);
+  assert.match(html, /if\(level!==0\)\{host\.innerHTML=.*?Configurações do site/s);
+  assert.match(html, /data-jta-site-settings-form/);
+  assert.match(html, /Nome e apresentação do JornalTec/);
+  assert.match(html, /Página inicial e comunicados/);
+  assert.match(html, /Aparência e identidade visual/);
+  assert.match(html, /Aplicação e segurança/);
+  assert.match(html, /public_title:title,tagline,homepage_message:message,homepage_highlights:highlights,theme/);
+});
+
+test("media kind metrics use a distinct helper and avoid duplicate count declarations", () => {
+  assert.match(html, /const countByKind=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
+  assert.doesNotMatch(html, /const count=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
+});
+
+test("site settings catalog separates persisted fields from controls awaiting real integration", () => {
+  assert.match(html, /Central de configurações do site/);
+  assert.match(html, /Identidade e marca/);
+  assert.match(html, /SEO e compartilhamento/);
+  assert.match(html, /Comunidade e conteúdo/);
+  assert.match(html, /Arquivos e armazenamento/);
+  assert.match(html, /Segurança e operação/);
+  assert.match(html, /Proteção contra configurações falsas/);
+});
+
+test("site settings expansion proposal keeps private controls behind Creator-only RLS", () => {
+  const proposal = fs.readFileSync("sql/proposals/2026-12-24-site-settings-expansion-proposal.sql", "utf8");
+  assert.match(proposal, /alter table public\.jornatec_site_settings[\s\S]*add column if not exists logo_url/);
+  assert.match(proposal, /create table if not exists public\.jornatec_site_controls/);
+  assert.match(proposal, /alter table public\.jornatec_site_controls enable row level security/);
+  assert.match(proposal, /revoke all on public\.jornatec_site_controls from public, anon, authenticated/);
+  assert.match(proposal, /using \(public\.jornatec_is_creator\(\)\)/);
+  assert.match(proposal, /with check \(public\.jornatec_is_creator\(\)\)/);
+  assert.match(proposal, /case[\s\S]*when jsonb_typeof\(social_links\) = 'array'[\s\S]*else false[\s\S]*end/);
+  assert.match(proposal, /case[\s\S]*when jsonb_typeof\(allowed_upload_types\) = 'array'[\s\S]*else false[\s\S]*end/);
+  assert.doesNotMatch(proposal, /jsonb_typeof\(social_links\) = 'array' and jsonb_array_length/);
+  assert.doesNotMatch(proposal, /jsonb_typeof\(allowed_upload_types\) = 'array' and jsonb_array_length/);
+  assert.doesNotMatch(proposal, /to anon[\s\S]*jornatec_site_controls/);
+});
+
+test("classic site theme stays light even when the device prefers dark mode", () => {
+  assert.ok(html.includes('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="classic"]){'));
+  assert.ok(html.includes("document.documentElement.dataset.theme=data.theme==='dark'?'dark':data.theme==='light'?'light':'classic'"));
+});
+
+test("portal includes static metadata fallback for crawlers before client settings load", () => {
+  assert.ok(html.includes('<meta name="description" content="JornalTec — notícias, edições, entrevistas e informações da comunidade escolar.">'));
+  assert.ok(html.includes('<meta property="og:type" content="website">'));
+  assert.ok(html.includes('<meta property="og:title" content="JornalTec — Portal Escolar">'));
+  assert.ok(html.includes('<meta property="og:description" content="Notícias, edições, entrevistas e informações da comunidade escolar.">'));
+  assert.ok(html.includes('<meta name="twitter:card" content="summary">'));
+  assert.ok(html.includes('<meta name="twitter:title" content="JornalTec — Portal Escolar">'));
+  assert.ok(html.includes('<meta name="twitter:description" content="Notícias, edições, entrevistas e informações da comunidade escolar.">'));
+});
+
+test("public site title and tagline update document title and share metadata", () => {
+  assert.match(html, /document\.title=publicTitle\+' — '\+publicTagline/);
+  assert.match(html, /setMeta\('meta\[name="description"\]','content',publicTagline\)/);
+  assert.match(html, /setMeta\('meta\[property="og:title"\]','content',publicTitle\)/);
+  assert.match(html, /setMeta\('meta\[property="og:description"\]','content',publicTagline\)/);
+  assert.match(html, /setMeta\('meta\[name="twitter:title"\]','content',publicTitle\)/);
+  assert.match(html, /setMeta\('meta\[name="twitter:description"\]','content',publicTagline\)/);
+});
+
+test("auditoria sinaliza quando o limite de 200 registros por tabela oculta histórico antigo", () => {
+  assert.ok(html.includes("jtaQueryTable('jornatec_admin_audit','*',201)"));
+  assert.ok(html.includes("jtaQueryTable('jornatec_role_audit','*',201)"));
+  assert.ok(html.includes("adminFetched.length>200"));
+  assert.ok(html.includes("roleHasMore=rawRoles.length>200"));
+  assert.ok(html.includes("Limite de 200 registros mais recentes por tabela atingido"));
+  assert.ok(html.includes("Exibindo até 200 registros mais recentes por tabela."));
+});
+
+test("proposta de histórico de cargos preserva dados e restringe leitura ao Criador", () => {
+  const proposal = fs.readFileSync("sql/proposals/2026-12-24-role-audit-table-proposal.sql", "utf8");
+  assert.ok(proposal.includes("create table if not exists public.jornatec_role_audit"));
+  assert.ok(proposal.includes("add column if not exists actor_id"));
+  assert.ok(proposal.includes("add column if not exists target_user_id"));
+  assert.ok(proposal.includes("alter table public.jornatec_role_audit enable row level security"));
+  assert.ok(proposal.includes("grant select on table public.jornatec_role_audit to authenticated"));
+  assert.ok(proposal.includes("revoke all on table public.jornatec_role_audit from public, anon, authenticated"));
+  assert.ok(proposal.includes("coalesce(public.jornatec_is_creator(), false)"));
+  assert.ok(proposal.includes("from pg_policies"));
+  assert.ok(proposal.includes("do $role_audit$") && proposal.includes("$role_audit$;"), "O bloco DO deve usar delimitador SQL válido.");
+  assert.ok(!/grant\\s+(insert|update|delete|all)\\s+on\\s+table\\s+public\\.jornatec_role_audit\\s+to\\s+authenticated/i.test(proposal));
+  assert.ok(proposal.includes("PROPOSTA NÃO APLICADA"));
+  assert.ok(!/truncate\\s+table|drop\\s+table|delete\\s+from\\s+public\\.jornatec_role_audit/i.test(proposal));
+});

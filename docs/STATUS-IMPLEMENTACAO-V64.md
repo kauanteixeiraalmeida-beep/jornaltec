@@ -36,3 +36,49 @@
 - O GitHub Actions executou `npm install`, `npm run check:syntax` e `npm run build` com sucesso nos commits de validação anteriores. A validação deve ser repetida após cada nova alteração.
 - Ainda não foi feito teste ponta a ponta pelo navegador com uma conta real.
 - Antes da publicação, testar login, recuperação de sessão, cadastro, cargos, documentos, chat, enquetes e fluxo editorial.
+
+
+## Complemento V65 — telas finais da Central Administrativa
+
+- `Recursos beta` agora apresenta um painel de prontidão baseado no que está conectado de verdade; não oferece alternâncias fictícias sem armazenamento centralizado.
+- `Encerrar ano letivo` agora gera um pacote JSON filtrado por ano com publicações, eventos, comentários, fila, versões, lixeira, auditoria, sugestões e autorizações. A exportação é exclusiva do Criador, pagina resultados e interrompe a operação se atingir o limite para não entregar um arquivo incompleto.
+- A exportação é somente de preservação: não exclui, arquiva nem altera os registros originais. O encerramento institucional definitivo continua exigindo uma política de retenção e fluxo aprovados.
+- Testes estáticos dedicados cobrem roteamento, proteção por cargo, filtro anual e ausência de operações destrutivas.
+
+
+## V65 — moderação reversível de comentários
+
+- Adicionadas colunas de estado de moderação sem remover conteúdo existente.
+- A leitura autenticada agora exclui comentários ocultos dos leitores, mantendo a consulta administrativa autorizada.
+- A RPC `jornatec_moderate_comment` valida a permissão editorial no servidor, permite ocultar/restaurar e grava a ação na auditoria administrativa.
+- A Central Administrativa permite pesquisar, ocultar e restaurar comentários, com nota de moderação opcional.
+- A migração é aditiva e não apaga comentários.
+
+
+Validação adicional V65: as verificações de proteção da interface foram atualizadas para exigir a RPC de moderação reversível, os campos de estado reais e os controles de ocultação/restauração. A migração correspondente já foi aplicada e verificada no projeto Supabase conectado.
+
+
+
+## Correção adicional V65 — integridade da exportação anual
+
+- A paginação agora usa a data e o ID como ordenação determinística, evitando duplicação ou omissão quando vários registros compartilham o mesmo timestamp.
+- O limite de 10.000 registros por tabela agora permite exportar exatamente 10.000; só interrompe se houver registros adicionais.
+- Foram adicionados testes estáticos para a ordenação estável e para o limite exato.
+
+
+## Biblioteca de mídia — transparência de contagem
+
+- A consulta solicita a contagem exata de registros visíveis pela RLS, separando-a dos 500 metadados mais recentes carregados para a tela.
+- A interface informa que busca e filtros operam apenas nessa amostra; os totais por tipo são identificados como métricas da amostra, evitando apresentá-los como totais globais.
+- Exclusão e movimentação de arquivos continuam desabilitadas até existir vínculo inequívoco entre cada registro e seu bucket/caminho no Storage.
+
+
+## Configurações do Site — expansão V65 (24/12/2026)
+
+- A área de Configurações do Site aparece somente quando a autorização do banco identifica o Criador (nível 0); a tela e o salvamento repetem a verificação. A policy da tabela existente também valida `jornatec_is_creator()`.
+- Os campos atualmente persistidos e consumidos pelo portal são: título público, frase de apresentação, mensagem da página inicial, até seis destaques rápidos e tema.
+- A tela passou a apresentar um catálogo por assunto: identidade e marca; página inicial e navegação; SEO e compartilhamento; comunidade e conteúdo; arquivos e armazenamento; segurança e operação.
+- Cada grupo distingue o que já está persistido do que depende de migração e integração. Não foram adicionados controles sem efeito real.
+- Foi criada a proposta `sql/proposals/2026-12-24-site-settings-expansion-proposal.sql`. Ela separa metadados públicos de controles operacionais privados e aplica RLS exclusiva do Criador na nova tabela privada.
+- **A proposta SQL não foi aplicada.** O ambiente de execução não tem Supabase CLI disponível e a conexão do projeto não confirmou acesso ao esquema nesta sessão. Não executar manualmente antes de conferir o projeto correto, as colunas/policies existentes e testar a migração.
+- A validação de CI foi configurada para executar também em pushes para `v65-admin-complete`; a nova execução ainda precisa ser observada.

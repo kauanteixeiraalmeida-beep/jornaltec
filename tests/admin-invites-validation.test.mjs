@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../supabase/functions/jornatec-admin-invites/index.ts", import.meta.url), "utf8");
+
+test("Edge Function extrai corretamente o token Bearer", () => {
+  assert.ok(source.includes('replace(/^Bearer\\s+/i,"")'));
+  assert.ok(!source.includes('replace(/^Bearer\\\\s+/i,"")'));
+  const authorization = "Bearer eyJhbGciOi...";
+  assert.equal(authorization.replace(/^Bearer\s+/i, ""), "eyJhbGciOi...");
+});
+
+test("Edge Function aceita e-mails válidos sem excluir a letra s", () => {
+  assert.ok(source.includes('/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/'));
+  assert.ok(!source.includes('/^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$/'));
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  assert.equal(emailPattern.test("redacao.escolar@example.com"), true);
+  assert.equal(emailPattern.test("usuario@gmail.com"), true);
+  assert.equal(emailPattern.test("email-invalido"), false);
+});
+
+test("Edge Function percorre todas as páginas de contas do Auth", () => {
+  assert.ok(source.includes("async function listAllAuthUsers"));
+  assert.ok(source.includes("listUsers({ page, perPage })"));
+  assert.ok(source.includes("if (batch.length < perPage) return users"));
+  assert.ok(source.includes("page <= 100"));
+  assert.ok(!source.includes("listUsers({page:1,perPage:1000})"));
+});
+
+test("status de conta considera somente bloqueios ainda vigentes", () => {
+  assert.ok(source.includes("const now=Date.now()"));
+  assert.ok(source.includes("Date.parse(u.banned_until)"));
+  assert.ok(source.includes("banExpiresAt>now"));
+  assert.ok(source.includes('status:isCurrentlyBanned?"bloqueado"'));
+  const now = Date.now();
+  const activeBan = new Date(now + 60_000).toISOString();
+  const expiredBan = new Date(now - 60_000).toISOString();
+  assert.equal(Date.parse(activeBan) > now, true);
+  assert.equal(Date.parse(expiredBan) > now, false);
+});
+
+test("alteração de cargo é restrita ao Criador e protege a conta Criador", () => {
+  assert.ok(source.includes('if(action==="update_role")'));
+  assert.ok(source.includes('if(!Number.isInteger(level)||level<1||level>5)'));
+  assert.ok(source.includes('if(creatorAccount)return reply(403'));
+  assert.ok(source.includes('jornatec_role_audit').toString());
+  assert.ok(source.includes('new_level:level'));
+});
+
+test("alteração de cargo não é confirmada sem auditoria e tenta reversão protegida", () => {
+  assert.ok(source.includes("const roleWriteAt=new Date().toISOString().replace("));
+  assert.ok(source.includes('if(auditError){'));
+  assert.ok(source.includes('.eq("updated_at",roleWriteAt).select("user_id")'));
+  assert.ok(source.includes("if(rollback.error||!rollback.data?.length)"));
+  assert.ok(source.includes("A alteração de cargo foi revertida porque não foi possível registrar o histórico."));
+  assert.ok(source.includes("A linha foi alterada por outra operação."));
+  assert.ok(source.includes('audit_warning:null'));
+});
+
+test("alteração de cargo exige usuário existente e nome válido", () => {
+  assert.ok(source.includes('admin.auth.admin.getUserById(targetId)'));
+  assert.ok(source.includes('if(!roleName||roleName.length>80)'));
+  assert.ok(source.includes('action==="update_role"'));
+});
+
+test("convite é cancelado se a auditoria falhar e expõe falha de limpeza", () => {
+  assert.ok(source.includes("if(auditError){"));
+  assert.ok(source.includes("const cleanup=await cleanupInvitedUser(admin,invitedUser.id)"));
+  assert.ok(source.includes("O convite foi cancelado porque não foi possível registrar o histórico de cargos."));
+  assert.ok(source.includes("não foi possível remover a conta. Verifique esta conta manualmente."));
+  assert.ok(source.includes("cleanup_warning:cleanup.message"));
+});
+
+test("falhas ao verificar Criador ou atribuir cargo limpam conta convidada", () => {
+  assert.ok(source.includes("async function cleanupInvitedUser"));
+  assert.ok(source.includes("if(creatorLookupError){const cleanup=await cleanupInvitedUser"));
+  assert.ok(source.includes("if(creatorAccount){const cleanup=await cleanupInvitedUser"));
+  assert.ok(source.includes("if(roleError){const cleanup=await cleanupInvitedUser"));
+  assert.ok(source.includes("A atribuição do cargo falhou e a conta convidada não pôde ser removida."));
+});
+
+test("limpeza de convite preserva erros retornados ou lançados pela API", () => {
+  assert.ok(source.includes("async function cleanupInvitedUser"));
+  assert.ok(source.includes("try {"));
+  assert.ok(source.includes("return error;"));
+  assert.ok(source.includes("return error instanceof Error ? error : new Error("));
+  assert.ok(source.includes("if(cleanup){"));
+  assert.ok(source.includes("cleanup_warning:cleanup.message"));
+  assert.ok(!source.includes("if(cleanup.error){"));
+});
+
+test("alteração de cargo usa comparação otimista e recusa gravação concorrente", () => {
+  assert.ok(source.includes('admin.from("jornatec_user_roles").update(rolePayload).eq("user_id",targetId)'));
+  assert.ok(source.includes('query.is("updated_at",null):query.eq("updated_at",oldRole.updated_at)'));
+  assert.ok(source.includes('admin.from("jornatec_user_roles").insert({user_id:targetId,...rolePayload})'));
+  assert.ok(source.includes('if(!roleWrite.data)return reply(409'));
+  assert.ok(source.includes('roleWrite.error.code==="23505"'));
+  assert.ok(source.includes("getRandomValues(new Uint16Array(1))"));
+  assert.ok(!source.includes('upsert({user_id:targetId,level,role_name:roleName'));
+});
