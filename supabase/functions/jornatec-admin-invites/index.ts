@@ -73,8 +73,15 @@ Deno.serve(async (req: Request) => {
       if(creatorAccount){await admin.auth.admin.deleteUser(invitedUser.id);throw new Error("A conta Criador não pode ser alterada por convite.");}
       const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:invitedUser.id,level,role_name:roleName,assigned_by:userData.user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       if(roleError){await admin.auth.admin.deleteUser(invitedUser.id);throw roleError;}
-      const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:invitedUser.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName});if(auditError)console.error("Falha ao registrar auditoria de convite:",auditError.message);
-      return reply(200,{ok:true,user:{id:invitedUser.id,email,level,role_name:roleName,status:"convite enviado"},audit_warning:auditError?"Convite enviado, mas o histórico de cargos não foi registrado.":null});
+      const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:invitedUser.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName});if(auditError){
+        const cleanup=await admin.auth.admin.deleteUser(invitedUser.id);
+        if(cleanup.error){
+          console.error("Falha na auditoria e na remoção do convite:",auditError.message,cleanup.error.message);
+          return reply(500,{error:"O convite foi criado, mas a auditoria falhou e não foi possível remover a conta. Verifique esta conta manualmente.",audit_warning:auditError.message,cleanup_warning:cleanup.error.message,user_id:invitedUser.id});
+        }
+        return reply(500,{error:"O convite foi cancelado porque não foi possível registrar o histórico de cargos.",audit_warning:auditError.message,cleanup_warning:null});
+      }
+      return reply(200,{ok:true,user:{id:invitedUser.id,email,level,role_name:roleName,status:"convite enviado"},audit_warning:null});
     }
     return reply(400,{error:"Ação não reconhecida."});
   }catch(error){console.error("jornatec-admin-invites:",error);return reply(400,{error:error instanceof Error?error.message:"Falha ao processar solicitação."});}
