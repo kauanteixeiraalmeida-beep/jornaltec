@@ -121,3 +121,17 @@ test("auditoria sinaliza quando o limite de 200 registros por tabela oculta hist
   assert.ok(html.includes("Limite de 200 registros mais recentes por tabela atingido"));
   assert.ok(html.includes("Exibindo até 200 registros mais recentes por tabela."));
 });
+
+test("proposta de histórico de cargos preserva dados e restringe leitura ao Criador", () => {
+  const proposal = readFileSync(new URL("../sql/proposals/2026-12-24-role-audit-table-proposal.sql", import.meta.url), "utf8");
+  assert.ok(proposal.includes("create table if not exists public.jornatec_role_audit"));
+  assert.ok(proposal.includes("add column if not exists actor_id"));
+  assert.ok(proposal.includes("add column if not exists target_user_id"));
+  assert.ok(proposal.includes("alter table public.jornatec_role_audit enable row level security"));
+  assert.ok(proposal.includes("grant select on table public.jornatec_role_audit to authenticated"));
+  assert.ok(proposal.includes("coalesce(public.jornatec_is_creator(), false)"));
+  assert.ok(proposal.includes("from pg_policies"));
+  assert.ok(!/grant\\s+(insert|update|delete|all)\\s+on\\s+table\\s+public\\.jornatec_role_audit\\s+to\\s+authenticated/i.test(proposal));
+  assert.ok(proposal.includes("PROPOSTA NÃO APLICADA"));
+  assert.ok(!/truncate\\s+table|drop\\s+table|delete\\s+from\\s+public\\.jornatec_role_audit/i.test(proposal));
+});
