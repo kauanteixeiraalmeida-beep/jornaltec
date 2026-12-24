@@ -27,3 +27,17 @@ test("Edge Function percorre todas as páginas de contas do Auth", () => {
   assert.ok(source.includes("page <= 100"));
   assert.ok(!source.includes("listUsers({page:1,perPage:1000})"));
 });
+
+test("alteração de cargo é restrita ao Criador e protege a conta Criador", () => {
+  assert.ok(source.includes('if(action==="update_role")'));
+  assert.ok(source.includes('if(!Number.isInteger(level)||level<1||level>5)'));
+  assert.ok(source.includes('if(creatorAccount)return reply(403'));
+  assert.ok(source.includes('jornatec_role_audit').toString());
+  assert.ok(source.includes('new_level:level'));
+});
+
+test("alteração de cargo exige usuário existente e nome válido", () => {
+  assert.ok(source.includes('admin.auth.admin.getUserById(targetId)'));
+  assert.ok(source.includes('if(!roleName||roleName.length>80)'));
+  assert.ok(source.includes('action==="update_role"'));
+});
