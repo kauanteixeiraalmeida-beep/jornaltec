@@ -2,6 +2,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
 const cors = {"Access-Control-Allow-Origin":"https://kauanteixeiraalmeida-beep.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
 function reply(status: number, body: unknown) { return new Response(JSON.stringify(body), { status, headers: cors }); }
+async function listAllAuthUsers(admin: ReturnType<typeof createClient>) {
+  const users: any[] = [];
+  const perPage = 1000;
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const batch = data.users || [];
+    users.push(...batch);
+    if (batch.length < perPage) return users;
+  }
+  throw new Error("A listagem ultrapassou o limite de segurança de 100 mil contas; refine a consulta antes de continuar.");
+}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "Método não permitido." });
@@ -14,9 +26,9 @@ Deno.serve(async (req: Request) => {
     const {data:isCreator,error:creatorError}=await userClient.rpc("jornatec_is_creator");if(creatorError)throw creatorError;if(isCreator!==true)return reply(403,{error:"Somente a conta Criador pode gerenciar convites."});
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});const body=await req.json().catch(()=>({}));const action=String(body.action||"list");
     if(action==="list"){
-      const [{data:authResult,error:listError},{data:roles,error:rolesError}]=await Promise.all([admin.auth.admin.listUsers({page:1,perPage:1000}),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
-      if(listError)throw listError;if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
-      const users=(authResult.users||[]).map((u:any)=>{const role:any=roleMap.get(u.id);return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:u.banned_until?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
+      const [authUsers,{data:roles,error:rolesError}]=await Promise.all([listAllAuthUsers(admin),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
+      if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
+      const users=authUsers.map((u:any)=>{const role:any=roleMap.get(u.id);return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:u.banned_until?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
       return reply(200,{users});
     }
     if(action==="invite"){
