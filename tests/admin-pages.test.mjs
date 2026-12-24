@@ -123,7 +123,7 @@ test("auditoria sinaliza quando o limite de 200 registros por tabela oculta hist
 });
 
 test("proposta de histórico de cargos preserva dados e restringe leitura ao Criador", () => {
-  const proposal = readFileSync(new URL("../sql/proposals/2026-12-24-role-audit-table-proposal.sql", import.meta.url), "utf8");
+  const proposal = fs.readFileSync("sql/proposals/2026-12-24-role-audit-table-proposal.sql", "utf8");
   assert.ok(proposal.includes("create table if not exists public.jornatec_role_audit"));
   assert.ok(proposal.includes("add column if not exists actor_id"));
   assert.ok(proposal.includes("add column if not exists target_user_id"));
