@@ -11,7 +11,13 @@ alter table public.jornatec_site_settings
   add column if not exists seo_title text not null default '' check (char_length(seo_title) <= 80),
   add column if not exists seo_description text not null default '' check (char_length(seo_description) <= 320),
   add column if not exists social_links jsonb not null default '[]'::jsonb
-    check (jsonb_typeof(social_links) = 'array' and jsonb_array_length(social_links) <= 8);
+    check (
+      case
+        when jsonb_typeof(social_links) = 'array'
+          then jsonb_array_length(social_links) <= 8
+        else false
+      end
+    );
 
 -- Permissao UPDATE por coluna: a policy existente jornatec_site_settings_creator_update
 -- continua sendo a barreira de linha e valida public.jornatec_is_creator().
@@ -30,7 +36,13 @@ create table if not exists public.jornatec_site_controls (
     check (char_length(maintenance_message) <= 500),
   max_upload_mb integer not null default 20 check (max_upload_mb between 1 and 100),
   allowed_upload_types jsonb not null default '["image/*","video/*","audio/*","application/pdf"]'::jsonb
-    check (jsonb_typeof(allowed_upload_types) = 'array' and jsonb_array_length(allowed_upload_types) <= 30),
+    check (
+      case
+        when jsonb_typeof(allowed_upload_types) = 'array'
+          then jsonb_array_length(allowed_upload_types) <= 30
+        else false
+      end
+    ),
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now()
 );
