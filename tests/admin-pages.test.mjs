@@ -129,6 +129,7 @@ test("proposta de histórico de cargos preserva dados e restringe leitura ao Cri
   assert.ok(proposal.includes("add column if not exists target_user_id"));
   assert.ok(proposal.includes("alter table public.jornatec_role_audit enable row level security"));
   assert.ok(proposal.includes("grant select on table public.jornatec_role_audit to authenticated"));
+  assert.ok(proposal.includes("revoke all on table public.jornatec_role_audit from public, anon, authenticated"));
   assert.ok(proposal.includes("coalesce(public.jornatec_is_creator(), false)"));
   assert.ok(proposal.includes("from pg_policies"));
   assert.ok(!/grant\\s+(insert|update|delete|all)\\s+on\\s+table\\s+public\\.jornatec_role_audit\\s+to\\s+authenticated/i.test(proposal));
