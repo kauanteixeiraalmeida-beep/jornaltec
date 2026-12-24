@@ -46,3 +46,20 @@ test("account administration exposes persisted role editing", () => {
   assert.match(html, /action:'update_role'/);
   assert.match(html, /Salvar cargo/);
 });
+
+test("site settings are visible only to the Creator and grouped by site identity", () => {
+  assert.match(html, /window\.jtAdminCurrentLevel=level/);
+  assert.match(html, /items\.filter\(\(\[id\]\)=>id!=='settings'\|\|window\.jtAdminCurrentLevel===0\)/);
+  assert.match(html, /if\(level!==0\)\{host\.innerHTML=.*?Configurações do site/s);
+  assert.match(html, /data-jta-site-settings-form/);
+  assert.match(html, /Nome e apresentação do JornalTec/);
+  assert.match(html, /Página inicial e comunicados/);
+  assert.match(html, /Aparência e identidade visual/);
+  assert.match(html, /Aplicação e segurança/);
+  assert.match(html, /public_title:title,tagline,homepage_message:message,homepage_highlights:highlights,theme/);
+});
+
+test("media kind metrics use a distinct helper and avoid duplicate count declarations", () => {
+  assert.match(html, /const countByKind=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
+  assert.doesNotMatch(html, /const count=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
+});
