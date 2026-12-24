@@ -52,9 +52,18 @@ Deno.serve(async (req: Request) => {
       if(targetError)throw targetError;if(!target?.user) return reply(404,{error:"Conta não encontrada."});
       if(creatorLookupError)throw creatorLookupError;if(creatorAccount)return reply(403,{error:"A conta Criador é protegida e não pode ser alterada."});
       if(oldRoleError)throw oldRoleError;
-      const roleWriteAt=new Date().toISOString();
-      const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:targetId,level,role_name:roleName,assigned_by:userData.user.id,updated_at:roleWriteAt},{onConflict:"user_id"});
-      if(roleError)throw roleError;
+      // Timestamp com precisão adicional para identificar exclusivamente esta escrita
+      // durante a eventual reversão após falha de auditoria.
+      const roleWriteAt=new Date().toISOString().replace(/\.(\d{3})Z$/,(_,ms)=>'.'+ms+String(crypto.getRandomValues(new Uint16Array(1))[0]%1000).padStart(3,'0')+'Z');
+      const rolePayload={level,role_name:roleName,assigned_by:userData.user.id,updated_at:roleWriteAt};
+      const roleWrite=oldRole
+        ? await (()=>{let query=admin.from("jornatec_user_roles").update(rolePayload).eq("user_id",targetId);query=oldRole.updated_at===null?query.is("updated_at",null):query.eq("updated_at",oldRole.updated_at);return query.select("user_id").maybeSingle();})()
+        : await admin.from("jornatec_user_roles").insert({user_id:targetId,...rolePayload}).select("user_id").maybeSingle();
+      if(roleWrite.error){
+        if(roleWrite.error.code==="23505")return reply(409,{error:"O cargo foi alterado por outra operação. Atualize a lista e tente novamente."});
+        throw roleWrite.error;
+      }
+      if(!roleWrite.data)return reply(409,{error:"O cargo mudou desde a consulta. Atualize a lista antes de tentar novamente."});
       const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:targetId,old_level:oldRole?.level??5,new_level:level,old_role_name:oldRole?.role_name??"Leitor (padrão)",new_role_name:roleName});
       if(auditError){
         // Reverte apenas se a linha ainda tiver o timestamp gravado por esta
