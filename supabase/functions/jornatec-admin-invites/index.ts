@@ -2,6 +2,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 
 const cors = {"Access-Control-Allow-Origin":"https://kauanteixeiraalmeida-beep.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
 function reply(status: number, body: unknown) { return new Response(JSON.stringify(body), { status, headers: cors }); }
+async function cleanupInvitedUser(admin: ReturnType<typeof createClient>, userId: string) {
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  return error;
+}
 async function listAllAuthUsers(admin: ReturnType<typeof createClient>) {
   const users: any[] = [];
   const perPage = 1000;
@@ -69,12 +73,13 @@ Deno.serve(async (req: Request) => {
       if(!roleName||roleName.length>80||displayName.length>100)return reply(400,{error:"Informe um cargo de até 80 caracteres e um nome de até 100 caracteres."});
       const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{data:displayName?{display_name:displayName}:{},redirectTo:"https://kauanteixeiraalmeida-beep.github.io/jornaltec/"});if(inviteError)throw inviteError;
       const invitedUser=invited.user;if(!invitedUser?.id)throw new Error("O Supabase não retornou o identificador da conta convidada.");
-      const {data:creatorAccount,error:creatorLookupError}=await admin.from("jornatec_creator_account").select("user_id").eq("user_id",invitedUser.id).maybeSingle();if(creatorLookupError)throw creatorLookupError;
-      if(creatorAccount){await admin.auth.admin.deleteUser(invitedUser.id);throw new Error("A conta Criador não pode ser alterada por convite.");}
+      const {data:creatorAccount,error:creatorLookupError}=await admin.from("jornatec_creator_account").select("user_id").eq("user_id",invitedUser.id).maybeSingle();
+      if(creatorLookupError){const cleanup=await cleanupInvitedUser(admin,invitedUser.id);return reply(500,{error:cleanup?"Não foi possível verificar a proteção da conta nem remover o convite. Verifique a conta manualmente.":"Não foi possível verificar a proteção da conta; o convite foi removido.",lookup_warning:creatorLookupError.message,cleanup_warning:cleanup?.message||null,user_id:cleanup?invitedUser.id:null});}
+      if(creatorAccount){const cleanup=await cleanupInvitedUser(admin,invitedUser.id);return reply(403,{error:cleanup?"A conta Criador não pode ser convidada e a limpeza falhou. Verifique a conta manualmente.":"A conta Criador não pode ser convidada; o convite foi removido.",cleanup_warning:cleanup?.message||null,user_id:cleanup?invitedUser.id:null});}
       const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:invitedUser.id,level,role_name:roleName,assigned_by:userData.user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-      if(roleError){await admin.auth.admin.deleteUser(invitedUser.id);throw roleError;}
+      if(roleError){const cleanup=await cleanupInvitedUser(admin,invitedUser.id);return reply(500,{error:cleanup?"A atribuição do cargo falhou e a conta convidada não pôde ser removida. Verifique-a manualmente.":"A atribuição do cargo falhou; a conta convidada foi removida.",role_warning:roleError.message,cleanup_warning:cleanup?.message||null,user_id:cleanup?invitedUser.id:null});}
       const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:invitedUser.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName});if(auditError){
-        const cleanup=await admin.auth.admin.deleteUser(invitedUser.id);
+        const cleanup=await cleanupInvitedUser(admin,invitedUser.id);
         if(cleanup.error){
           console.error("Falha na auditoria e na remoção do convite:",auditError.message,cleanup.error.message);
           return reply(500,{error:"O convite foi criado, mas a auditoria falhou e não foi possível remover a conta. Verifique esta conta manualmente.",audit_warning:auditError.message,cleanup_warning:cleanup.error.message,user_id:invitedUser.id});
