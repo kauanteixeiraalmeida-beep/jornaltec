@@ -36,8 +36,23 @@ alter table public.jornatec_role_audit enable row level security;
 revoke all on table public.jornatec_role_audit from anon, authenticated;
 grant select on table public.jornatec_role_audit to authenticated;
 
-drop policy if exists jornatec_role_audit_creator_read
-  on public.jornatec_role_audit;
+-- Remove políticas anteriores potencialmente permissivas; a política abaixo
+-- passa a ser a única regra de leitura para clientes autenticados.
+do $
+declare
+  p record;
+begin
+  for p in
+    select policyname
+      from pg_policies
+     where schemaname = 'public'
+       and tablename = 'jornatec_role_audit'
+  loop
+    execute format('drop policy if exists %I on public.jornatec_role_audit', p.policyname);
+  end loop;
+end;
+$;
+
 create policy jornatec_role_audit_creator_read
   on public.jornatec_role_audit
   for select
