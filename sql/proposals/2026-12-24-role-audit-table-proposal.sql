@@ -33,7 +33,7 @@ create index if not exists jornatec_role_audit_target_idx
 
 alter table public.jornatec_role_audit enable row level security;
 
-revoke all on table public.jornatec_role_audit from anon, authenticated;
+revoke all on table public.jornatec_role_audit from public, anon, authenticated;
 grant select on table public.jornatec_role_audit to authenticated;
 
 -- Remove políticas anteriores potencialmente permissivas; a política abaixo
