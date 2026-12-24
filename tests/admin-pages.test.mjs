@@ -32,3 +32,10 @@ test("year archive pagination is stable and accepts exactly 10,000 rows", () => 
   assert.match(moduleSource, /if \(offset === 10000\)/);
   assert.match(moduleSource, /if \(data\?\.length\) throw new Error/);
 });
+
+test("media library distinguishes exact visible total from the 500-row sample", () => {
+  assert.match(html, /count:'exact'/);
+  assert.match(html, /const totalVisible=Number\.isFinite\(count\)\?count:rows\.length/);
+  assert.match(html, /500 registros mais recentes/);
+  assert.match(html, /busca e os filtros atuam somente nessa amostra/);
+});
