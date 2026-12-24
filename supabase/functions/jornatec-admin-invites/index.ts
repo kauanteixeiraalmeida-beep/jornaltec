@@ -3,8 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 const cors = {"Access-Control-Allow-Origin":"https://kauanteixeiraalmeida-beep.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
 function reply(status: number, body: unknown) { return new Response(JSON.stringify(body), { status, headers: cors }); }
 async function cleanupInvitedUser(admin: ReturnType<typeof createClient>, userId: string) {
-  const { error } = await admin.auth.admin.deleteUser(userId);
-  return error;
+  try {
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    return error;
+  } catch (error) {
+    return error instanceof Error ? error : new Error("Falha inesperada ao remover a conta convidada.");
+  }
 }
 async function listAllAuthUsers(admin: ReturnType<typeof createClient>) {
   const users: any[] = [];
@@ -80,9 +84,9 @@ Deno.serve(async (req: Request) => {
       if(roleError){const cleanup=await cleanupInvitedUser(admin,invitedUser.id);return reply(500,{error:cleanup?"A atribuição do cargo falhou e a conta convidada não pôde ser removida. Verifique-a manualmente.":"A atribuição do cargo falhou; a conta convidada foi removida.",role_warning:roleError.message,cleanup_warning:cleanup?.message||null,user_id:cleanup?invitedUser.id:null});}
       const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:invitedUser.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName});if(auditError){
         const cleanup=await cleanupInvitedUser(admin,invitedUser.id);
-        if(cleanup.error){
-          console.error("Falha na auditoria e na remoção do convite:",auditError.message,cleanup.error.message);
-          return reply(500,{error:"O convite foi criado, mas a auditoria falhou e não foi possível remover a conta. Verifique esta conta manualmente.",audit_warning:auditError.message,cleanup_warning:cleanup.error.message,user_id:invitedUser.id});
+        if(cleanup){
+          console.error("Falha na auditoria e na remoção do convite:",auditError.message,cleanup.message);
+          return reply(500,{error:"O convite foi criado, mas a auditoria falhou e não foi possível remover a conta. Verifique esta conta manualmente.",audit_warning:auditError.message,cleanup_warning:cleanup.message,user_id:invitedUser.id});
         }
         return reply(500,{error:"O convite foi cancelado porque não foi possível registrar o histórico de cargos.",audit_warning:auditError.message,cleanup_warning:null});
       }
