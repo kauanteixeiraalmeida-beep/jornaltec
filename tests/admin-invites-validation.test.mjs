@@ -19,3 +19,11 @@ test("Edge Function aceita e-mails válidos sem excluir a letra s", () => {
   assert.equal(emailPattern.test("usuario@gmail.com"), true);
   assert.equal(emailPattern.test("email-invalido"), false);
 });
+
+test("Edge Function percorre todas as páginas de contas do Auth", () => {
+  assert.ok(source.includes("async function listAllAuthUsers"));
+  assert.ok(source.includes("listUsers({ page, perPage })"));
+  assert.ok(source.includes("if (batch.length < perPage) return users"));
+  assert.ok(source.includes("page <= 100"));
+  assert.ok(!source.includes("listUsers({page:1,perPage:1000})"));
+});
