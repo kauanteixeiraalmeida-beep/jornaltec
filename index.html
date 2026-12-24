@@ -4462,7 +4462,8 @@ async function jtaLoadAdminMedia(host, search='', kindFilter='all'){
   const sb=await requireSB();
   const {data,error,count}=await sb.from('documents').select('id,title,name,file_name,type,mime_type,size,file_size,section,created_at,is_public',{count:'exact'}).order('created_at',{ascending:false}).limit(500);
   if(error)throw error;
-  const rows=data||[];\n  const totalVisible=Number.isFinite(count)?count:rows.length;
+  const rows=data||[];
+  const totalVisible=Number.isFinite(count)?count:rows.length;
   const kindOf=r=>{const v=String(r.type||r.mime_type||r.file_name||r.name||'').toLowerCase();if(v.includes('image')||/\.(png|jpe?g|gif|webp|svg)$/.test(v))return 'image';if(v.includes('video')||/\.(mp4|webm|mov|m4v)$/.test(v))return 'video';if(v.includes('audio')||/\.(mp3|wav|ogg|m4a|aac)$/.test(v))return 'audio';return 'document';};
   const term=String(search||'').trim().toLocaleLowerCase('pt-BR');
   const filtered=rows.filter(r=>(kindFilter==='all'||kindOf(r)===kindFilter)&&(!term||[r.title,r.name,r.file_name,r.section,r.type,r.mime_type].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(term))));
