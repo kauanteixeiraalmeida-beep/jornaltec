@@ -94,6 +94,16 @@ test("classic site theme stays light even when the device prefers dark mode", ()
   assert.ok(html.includes("document.documentElement.dataset.theme=data.theme==='dark'?'dark':data.theme==='light'?'light':'classic'"));
 });
 
+test("portal includes static metadata fallback for crawlers before client settings load", () => {
+  assert.ok(html.includes('<meta name="description" content="JornalTec — notícias, edições, entrevistas e informações da comunidade escolar.">'));
+  assert.ok(html.includes('<meta property="og:type" content="website">'));
+  assert.ok(html.includes('<meta property="og:title" content="JornalTec — Portal Escolar">'));
+  assert.ok(html.includes('<meta property="og:description" content="Notícias, edições, entrevistas e informações da comunidade escolar.">'));
+  assert.ok(html.includes('<meta name="twitter:card" content="summary">'));
+  assert.ok(html.includes('<meta name="twitter:title" content="JornalTec — Portal Escolar">'));
+  assert.ok(html.includes('<meta name="twitter:description" content="Notícias, edições, entrevistas e informações da comunidade escolar.">'));
+});
+
 test("public site title and tagline update document title and share metadata", () => {
   assert.match(html, /document\.title=publicTitle\+' — '\+publicTagline/);
   assert.match(html, /setMeta\('meta\[name="description"\]','content',publicTagline\)/);
