@@ -31,6 +31,24 @@ Deno.serve(async (req: Request) => {
       const users=authUsers.map((u:any)=>{const role:any=roleMap.get(u.id);return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:u.banned_until?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
       return reply(200,{users});
     }
+    if(action==="update_role"){
+      const targetId=String(body.user_id||"").trim(),roleName=String(body.role_name||"").trim(),level=Number(body.level);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId))return reply(400,{error:"Identificador de conta inválido."});
+      if(!Number.isInteger(level)||level<1||level>5)return reply(400,{error:"O nível deve estar entre 1 e 5. O nível Criador é reservado."});
+      if(!roleName||roleName.length>80)return reply(400,{error:"Informe um cargo de até 80 caracteres."});
+      const [{data:target,error:targetError},{data:creatorAccount,error:creatorLookupError},{data:oldRole,error:oldRoleError}]=await Promise.all([
+        admin.auth.admin.getUserById(targetId),
+        admin.from("jornatec_creator_account").select("user_id").eq("user_id",targetId).maybeSingle(),
+        admin.from("jornatec_user_roles").select("level,role_name").eq("user_id",targetId).maybeSingle()
+      ]);
+      if(targetError)throw targetError;if(!target?.user) return reply(404,{error:"Conta não encontrada."});
+      if(creatorLookupError)throw creatorLookupError;if(creatorAccount)return reply(403,{error:"A conta Criador é protegida e não pode ser alterada."});
+      if(oldRoleError)throw oldRoleError;
+      const {error:roleError}=await admin.from("jornatec_user_roles").upsert({user_id:targetId,level,role_name:roleName,assigned_by:userData.user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      if(roleError)throw roleError;
+      const {error:auditError}=await admin.from("jornatec_role_audit").insert({actor_id:userData.user.id,target_user_id:targetId,old_level:oldRole?.level??5,new_level:level,old_role_name:oldRole?.role_name??"Leitor (padrão)",new_role_name:roleName});
+      return reply(200,{ok:true,user:{id:targetId,email:target.user.email||"",level,role_name:roleName},audit_warning:auditError?"Cargo atualizado, mas o histórico de cargos não foi registrado.":null});
+    }
     if(action==="invite"){
       const email=String(body.email||"").trim().toLowerCase(),roleName=String(body.role_name||"").trim(),level=Number(body.level),displayName=String(body.display_name||"").trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return reply(400,{error:"Informe um e-mail válido."});
