@@ -132,6 +132,7 @@ test("proposta de histórico de cargos preserva dados e restringe leitura ao Cri
   assert.ok(proposal.includes("revoke all on table public.jornatec_role_audit from public, anon, authenticated"));
   assert.ok(proposal.includes("coalesce(public.jornatec_is_creator(), false)"));
   assert.ok(proposal.includes("from pg_policies"));
+  assert.ok(proposal.includes("do $role_audit$") && proposal.includes("$role_audit$;"), "O bloco DO deve usar delimitador SQL válido.");
   assert.ok(!/grant\\s+(insert|update|delete|all)\\s+on\\s+table\\s+public\\.jornatec_role_audit\\s+to\\s+authenticated/i.test(proposal));
   assert.ok(proposal.includes("PROPOSTA NÃO APLICADA"));
   assert.ok(!/truncate\\s+table|drop\\s+table|delete\\s+from\\s+public\\.jornatec_role_audit/i.test(proposal));
