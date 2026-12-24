@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
     if(action==="list"){
       const [authUsers,{data:roles,error:rolesError}]=await Promise.all([listAllAuthUsers(admin),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
       if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
-      const users=authUsers.map((u:any)=>{const role:any=roleMap.get(u.id);return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:u.banned_until?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
+      const now=Date.now();const users=authUsers.map((u:any)=>{const role:any=roleMap.get(u.id);const banExpiresAt=u.banned_until?Date.parse(u.banned_until):NaN;const isCurrentlyBanned=Number.isFinite(banExpiresAt)&&banExpiresAt>now;return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:isCurrentlyBanned?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
       return reply(200,{users});
     }
     if(action==="update_role"){
