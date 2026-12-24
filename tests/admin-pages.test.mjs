@@ -112,3 +112,12 @@ test("public site title and tagline update document title and share metadata", (
   assert.match(html, /setMeta\('meta\[name="twitter:title"\]','content',publicTitle\)/);
   assert.match(html, /setMeta\('meta\[name="twitter:description"\]','content',publicTagline\)/);
 });
+
+test("auditoria sinaliza quando o limite de 200 registros por tabela oculta histórico antigo", () => {
+  assert.ok(html.includes("jtaQueryTable('jornatec_admin_audit','*',201)"));
+  assert.ok(html.includes("jtaQueryTable('jornatec_role_audit','*',201)"));
+  assert.ok(html.includes("adminFetched.length>200"));
+  assert.ok(html.includes("roleHasMore=rawRoles.length>200"));
+  assert.ok(html.includes("Limite de 200 registros mais recentes por tabela atingido"));
+  assert.ok(html.includes("Exibindo até 200 registros mais recentes por tabela."));
+});
