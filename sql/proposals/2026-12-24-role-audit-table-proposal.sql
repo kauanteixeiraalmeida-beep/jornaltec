@@ -38,7 +38,7 @@ grant select on table public.jornatec_role_audit to authenticated;
 
 -- Remove políticas anteriores potencialmente permissivas; a política abaixo
 -- passa a ser a única regra de leitura para clientes autenticados.
-do $
+do $role_audit$
 declare
   p record;
 begin
@@ -51,7 +51,7 @@ begin
     execute format('drop policy if exists %I on public.jornatec_role_audit', p.policyname);
   end loop;
 end;
-$;
+$role_audit$;
 
 create policy jornatec_role_audit_creator_read
   on public.jornatec_role_audit
