@@ -28,6 +28,18 @@ test("Edge Function percorre todas as páginas de contas do Auth", () => {
   assert.ok(!source.includes("listUsers({page:1,perPage:1000})"));
 });
 
+test("status de conta considera somente bloqueios ainda vigentes", () => {
+  assert.ok(source.includes("const now=Date.now()"));
+  assert.ok(source.includes("Date.parse(u.banned_until)"));
+  assert.ok(source.includes("banExpiresAt>now"));
+  assert.ok(source.includes('status:isCurrentlyBanned?"bloqueado"'));
+  const now = Date.now();
+  const activeBan = new Date(now + 60_000).toISOString();
+  const expiredBan = new Date(now - 60_000).toISOString();
+  assert.equal(Date.parse(activeBan) > now, true);
+  assert.equal(Date.parse(expiredBan) > now, false);
+});
+
 test("alteração de cargo é restrita ao Criador e protege a conta Criador", () => {
   assert.ok(source.includes('if(action==="update_role")'));
   assert.ok(source.includes('if(!Number.isInteger(level)||level<1||level>5)'));
