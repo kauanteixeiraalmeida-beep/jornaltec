@@ -90,8 +90,8 @@ test("site settings expansion proposal keeps private controls behind Creator-onl
 });
 
 test("classic site theme stays light even when the device prefers dark mode", () => {
-  assert.match(html, /@media \\(prefers-color-scheme:dark\\)\\{:\\root:not\\(\\[data-theme="light"\\]\\):not\\(\\[data-theme="classic"\\]\\)\\{/);
-  assert.match(html, /document\\.documentElement\\.dataset\\.theme=data\\.theme===/);
+  assert.ok(html.includes('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="classic"]){'));
+  assert.ok(html.includes("document.documentElement.dataset.theme=data.theme==='dark'?'dark':data.theme==='light'?'light':'classic'"));
 });
 
 test("public site title and tagline update document title and share metadata", () => {
