@@ -49,7 +49,7 @@ test("alteração de cargo é restrita ao Criador e protege a conta Criador", ()
 });
 
 test("alteração de cargo não é confirmada sem auditoria e tenta reversão protegida", () => {
-  assert.ok(source.includes("const roleWriteAt=new Date().toISOString()"));
+  assert.ok(source.includes("const roleWriteAt=new Date().toISOString().replace("));
   assert.ok(source.includes('if(auditError){'));
   assert.ok(source.includes('.eq("updated_at",roleWriteAt).select("user_id")'));
   assert.ok(source.includes("if(rollback.error||!rollback.data?.length)"));
@@ -88,4 +88,14 @@ test("limpeza de convite preserva erros retornados ou lançados pela API", () =>
   assert.ok(source.includes("if(cleanup){"));
   assert.ok(source.includes("cleanup_warning:cleanup.message"));
   assert.ok(!source.includes("if(cleanup.error){"));
+});
+
+test("alteração de cargo usa comparação otimista e recusa gravação concorrente", () => {
+  assert.ok(source.includes('admin.from("jornatec_user_roles").update(rolePayload).eq("user_id",targetId)'));
+  assert.ok(source.includes('query.is("updated_at",null):query.eq("updated_at",oldRole.updated_at)'));
+  assert.ok(source.includes('admin.from("jornatec_user_roles").insert({user_id:targetId,...rolePayload})'));
+  assert.ok(source.includes('if(!roleWrite.data)return reply(409'));
+  assert.ok(source.includes('roleWrite.error.code==="23505"'));
+  assert.ok(source.includes("getRandomValues(new Uint16Array(1))"));
+  assert.ok(!source.includes('upsert({user_id:targetId,level,role_name:roleName'));
 });
