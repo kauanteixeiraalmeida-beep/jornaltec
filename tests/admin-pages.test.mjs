@@ -39,3 +39,10 @@ test("media library distinguishes exact visible total from the 500-row sample", 
   assert.match(html, /500 registros mais recentes/);
   assert.match(html, /busca e os filtros atuam somente nessa amostra/);
 });
+
+test("account administration exposes persisted role editing", () => {
+  assert.match(html, /data-jta-role-form/);
+  assert.match(html, /jtaSubmitRoleChange/);
+  assert.match(html, /action:'update_role'/);
+  assert.match(html, /Salvar cargo/);
+});
