@@ -48,6 +48,16 @@ test("alteração de cargo é restrita ao Criador e protege a conta Criador", ()
   assert.ok(source.includes('new_level:level'));
 });
 
+test("alteração de cargo não é confirmada sem auditoria e tenta reversão protegida", () => {
+  assert.ok(source.includes("const roleWriteAt=new Date().toISOString()"));
+  assert.ok(source.includes('if(auditError){'));
+  assert.ok(source.includes('.eq("updated_at",roleWriteAt).select("user_id")'));
+  assert.ok(source.includes("if(rollback.error||!rollback.data?.length)"));
+  assert.ok(source.includes("A alteração de cargo foi revertida porque não foi possível registrar o histórico."));
+  assert.ok(source.includes("A linha foi alterada por outra operação."));
+  assert.ok(source.includes('audit_warning:null'));
+});
+
 test("alteração de cargo exige usuário existente e nome válido", () => {
   assert.ok(source.includes('admin.auth.admin.getUserById(targetId)'));
   assert.ok(source.includes('if(!roleName||roleName.length>80)'));
