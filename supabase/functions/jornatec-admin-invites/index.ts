@@ -8,7 +8,7 @@ Deno.serve(async (req: Request) => {
   try {
     const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if(!url||!anon||!service) throw new Error("Configuração segura do Supabase incompleta.");
-    const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");if(!token)return reply(401,{error:"Sessão obrigatória."});
+    const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return reply(401,{error:"Sessão obrigatória."});
     const userClient=createClient(url,anon,{global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data:userData,error:userError}=await userClient.auth.getUser(token);if(userError||!userData.user)return reply(401,{error:"Sessão inválida ou expirada."});
     const {data:isCreator,error:creatorError}=await userClient.rpc("jornatec_is_creator");if(creatorError)throw creatorError;if(isCreator!==true)return reply(403,{error:"Somente a conta Criador pode gerenciar convites."});
@@ -21,7 +21,7 @@ Deno.serve(async (req: Request) => {
     }
     if(action==="invite"){
       const email=String(body.email||"").trim().toLowerCase(),roleName=String(body.role_name||"").trim(),level=Number(body.level),displayName=String(body.display_name||"").trim();
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return reply(400,{error:"Informe um e-mail válido."});
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return reply(400,{error:"Informe um e-mail válido."});
       if(!Number.isInteger(level)||level<1||level>5)return reply(400,{error:"Escolha um nível de acesso entre 1 e 5. O nível Criador não pode ser convidado."});
       if(!roleName||roleName.length>80||displayName.length>100)return reply(400,{error:"Informe um cargo de até 80 caracteres e um nome de até 100 caracteres."});
       const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{data:displayName?{display_name:displayName}:{},redirectTo:"https://kauanteixeiraalmeida-beep.github.io/jornaltec/"});if(inviteError)throw inviteError;
