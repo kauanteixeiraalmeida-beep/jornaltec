@@ -71,3 +71,14 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A consulta solicita a contagem exata de registros visíveis pela RLS, separando-a dos 500 metadados mais recentes carregados para a tela.
 - A interface informa que busca e filtros operam apenas nessa amostra; os totais por tipo são identificados como métricas da amostra, evitando apresentá-los como totais globais.
 - Exclusão e movimentação de arquivos continuam desabilitadas até existir vínculo inequívoco entre cada registro e seu bucket/caminho no Storage.
+
+
+## Configurações do Site — expansão V65 (24/12/2026)
+
+- A área de Configurações do Site aparece somente quando a autorização do banco identifica o Criador (nível 0); a tela e o salvamento repetem a verificação. A policy da tabela existente também valida `jornatec_is_creator()`.
+- Os campos atualmente persistidos e consumidos pelo portal são: título público, frase de apresentação, mensagem da página inicial, até seis destaques rápidos e tema.
+- A tela passou a apresentar um catálogo por assunto: identidade e marca; página inicial e navegação; SEO e compartilhamento; comunidade e conteúdo; arquivos e armazenamento; segurança e operação.
+- Cada grupo distingue o que já está persistido do que depende de migração e integração. Não foram adicionados controles sem efeito real.
+- Foi criada a proposta `sql/proposals/2026-12-24-site-settings-expansion-proposal.sql`. Ela separa metadados públicos de controles operacionais privados e aplica RLS exclusiva do Criador na nova tabela privada.
+- **A proposta SQL não foi aplicada.** O ambiente de execução não tem Supabase CLI disponível e a conexão do projeto não confirmou acesso ao esquema nesta sessão. Não executar manualmente antes de conferir o projeto correto, as colunas/policies existentes e testar a migração.
+- A validação de CI foi configurada para executar também em pushes para `v65-admin-complete`; a nova execução ainda precisa ser observada.
