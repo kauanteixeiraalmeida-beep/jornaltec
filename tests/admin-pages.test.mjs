@@ -84,3 +84,12 @@ test("site settings expansion proposal keeps private controls behind Creator-onl
   assert.match(proposal, /with check \(public\.jornatec_is_creator\(\)\)/);
   assert.doesNotMatch(proposal, /to anon[\s\S]*jornatec_site_controls/);
 });
+
+test("public site title and tagline update document title and share metadata", () => {
+  assert.match(html, /document\.title=publicTitle\+' — '\+publicTagline/);
+  assert.match(html, /setMeta\('meta\[name="description"\]','content',publicTagline\)/);
+  assert.match(html, /setMeta\('meta\[property="og:title"\]','content',publicTitle\)/);
+  assert.match(html, /setMeta\('meta\[property="og:description"\]','content',publicTagline\)/);
+  assert.match(html, /setMeta\('meta\[name="twitter:title"\]','content',publicTitle\)/);
+  assert.match(html, /setMeta\('meta\[name="twitter:description"\]','content',publicTagline\)/);
+});
