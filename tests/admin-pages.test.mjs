@@ -89,6 +89,11 @@ test("site settings expansion proposal keeps private controls behind Creator-onl
   assert.doesNotMatch(proposal, /to anon[\s\S]*jornatec_site_controls/);
 });
 
+test("classic site theme stays light even when the device prefers dark mode", () => {
+  assert.match(html, /@media \\(prefers-color-scheme:dark\\)\\{:\\root:not\\(\\[data-theme="light"\\]\\):not\\(\\[data-theme="classic"\\]\\)\\{/);
+  assert.match(html, /document\\.documentElement\\.dataset\\.theme=data\\.theme===/);
+});
+
 test("public site title and tagline update document title and share metadata", () => {
   assert.match(html, /document\.title=publicTitle\+' — '\+publicTagline/);
   assert.match(html, /setMeta\('meta\[name="description"\]','content',publicTagline\)/);
