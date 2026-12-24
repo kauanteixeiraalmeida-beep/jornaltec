@@ -63,3 +63,24 @@ test("media kind metrics use a distinct helper and avoid duplicate count declara
   assert.match(html, /const countByKind=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
   assert.doesNotMatch(html, /const count=k=>rows\.filter\(r=>kindOf\(r\)===k\)\.length/);
 });
+
+test("site settings catalog separates persisted fields from controls awaiting real integration", () => {
+  assert.match(html, /Central de configurações do site/);
+  assert.match(html, /Identidade e marca/);
+  assert.match(html, /SEO e compartilhamento/);
+  assert.match(html, /Comunidade e conteúdo/);
+  assert.match(html, /Arquivos e armazenamento/);
+  assert.match(html, /Segurança e operação/);
+  assert.match(html, /Proteção contra configurações falsas/);
+});
+
+test("site settings expansion proposal keeps private controls behind Creator-only RLS", () => {
+  const proposal = fs.readFileSync("sql/proposals/2026-12-24-site-settings-expansion-proposal.sql", "utf8");
+  assert.match(proposal, /alter table public\.jornatec_site_settings[\s\S]*add column if not exists logo_url/);
+  assert.match(proposal, /create table if not exists public\.jornatec_site_controls/);
+  assert.match(proposal, /alter table public\.jornatec_site_controls enable row level security/);
+  assert.match(proposal, /revoke all on public\.jornatec_site_controls from public, anon, authenticated/);
+  assert.match(proposal, /using \(public\.jornatec_is_creator\(\)\)/);
+  assert.match(proposal, /with check \(public\.jornatec_is_creator\(\)\)/);
+  assert.doesNotMatch(proposal, /to anon[\s\S]*jornatec_site_controls/);
+});
