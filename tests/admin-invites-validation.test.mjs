@@ -71,3 +71,4 @@ test("convite é cancelado se a auditoria falhar e expõe falha de limpeza", () 
   assert.ok(source.includes("não foi possível remover a conta. Verifique esta conta manualmente."));
   assert.ok(source.includes("cleanup_warning:cleanup.error.message"));
 });
+\ntest("falhas ao verificar Criador ou atribuir cargo limpam conta convidada", () => {\n  assert.ok(source.includes("async function cleanupInvitedUser"));\n  assert.ok(source.includes("if(creatorLookupError){const cleanup=await cleanupInvitedUser"));\n  assert.ok(source.includes("if(creatorAccount){const cleanup=await cleanupInvitedUser"));\n  assert.ok(source.includes("if(roleError){const cleanup=await cleanupInvitedUser"));\n  assert.ok(source.includes("A atribuição do cargo falhou e a conta convidada não pôde ser removida."));\n});\n
