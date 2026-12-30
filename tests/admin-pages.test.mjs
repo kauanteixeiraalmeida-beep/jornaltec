@@ -148,6 +148,9 @@ test("editorial trash hides cross-author restores until the server guard is veri
 
 test("restore-trash SQL proposal blocks level-4 cross-author and null-owner restores", () => {
   const proposal = fs.readFileSync("sql/proposals/jornatec-restore-trash-owner-guard-v64.sql", "utf8");
+  assert.match(proposal, /drop policy if exists jt_editorial_trash_read/);
+  assert.match(proposal, /public\.jornatec_current_access_level\(\) = 0/);
+  assert.match(proposal, /snapshot->>'submitted_by' = auth\.uid\(\)::text/);
   assert.match(proposal, /v_level not in \(0, 4\)/);
   assert.match(proposal, /v_item\.submitted_by is distinct from auth\.uid\(\)/i);
   assert.match(proposal, /restored_at is null/);
