@@ -145,3 +145,13 @@ test("editorial trash hides cross-author restores until the server guard is veri
   assert.match(html, /restauração por publicadores fica bloqueada até a proteção de autoria ser confirmada/);
   assert.match(html, /A interface não substitui a validação de permissões no servidor/);
 });
+
+test("restore-trash SQL proposal blocks level-4 cross-author and null-owner restores", () => {
+  const proposal = fs.readFileSync("sql/proposals/jornatec-restore-trash-owner-guard-v64.sql", "utf8");
+  assert.match(proposal, /v_level not in \(0, 4\)/);
+  assert.match(proposal, /v_item\.submitted_by is distinct from auth\.uid\(\)/i);
+  assert.match(proposal, /restored_at is null/);
+  assert.match(proposal, /expires_at > now\(\)/);
+  assert.match(proposal, /insert into public\.jornatec_admin_audit/);
+  assert.match(proposal, /PROPOSTA NÃO APLICADA|proposta/i);
+});
