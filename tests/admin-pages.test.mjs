@@ -137,3 +137,11 @@ test("proposta de histórico de cargos preserva dados e restringe leitura ao Cri
   assert.ok(proposal.includes("PROPOSTA NÃO APLICADA"));
   assert.ok(!/truncate\\s+table|drop\\s+table|delete\\s+from\\s+public\\.jornatec_role_audit/i.test(proposal));
 });
+
+test("editorial trash hides cross-author restores until the server guard is verified", () => {
+  assert.match(html, /const isCreator=level===0/);
+  assert.match(html, /const visibleRows=level===4\?rows\.filter\(r=>r\.snapshot\?\.submitted_by===me\):rows/);
+  assert.match(html, /active&&isCreator\?/);
+  assert.match(html, /restauração por publicadores fica bloqueada até a proteção de autoria ser confirmada/);
+  assert.match(html, /A interface não substitui a validação de permissões no servidor/);
+});
