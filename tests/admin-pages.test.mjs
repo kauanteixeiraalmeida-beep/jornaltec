@@ -206,6 +206,22 @@ test("site settings revalidates Creator session before saving and checks all pub
   assert.match(save,/if\(!data\?\.length\)throw new Error/);
 });
 
+test("public site settings use text-only DOM rendering and update share metadata safely", () => {
+  const start=html.indexOf("async function jtaLoadPublicSiteSettings()");
+  const end=html.indexOf("async function jtaLoadAdminSuggestions(",start);
+  assert.ok(start>=0 && end>start,"A rotina pública de configurações deve existir.");
+  const loader=html.slice(start,end);
+  assert.match(loader,/title\.textContent=publicTitle/);
+  assert.match(loader,/tagline\.textContent=publicTagline/);
+  assert.match(loader,/message\.textContent=data\.homepage_message/);
+  assert.match(loader,/chip\.textContent=v/);
+  assert.match(loader,/replaceChildren\(\.\.\.chips\)/);
+  assert.doesNotMatch(loader,/\.innerHTML\s*=/);
+  assert.match(loader,/meta\[name="description"\]/);
+  assert.match(loader,/meta\[property="og:title"\]/);
+  assert.match(loader,/meta\[name="twitter:description"\]/);
+});
+
 test("site settings do not activate unimplemented operational controls from the catalog", () => {
   const start=html.indexOf("async function jtaLoadSiteSettings(host)");
   const end=html.indexOf("async function jtaSaveSiteSettings(form)",start);
