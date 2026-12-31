@@ -15,7 +15,7 @@ const archiveTables = Object.freeze([
   ["jornatec_editorial_versions", "created_at", "Versões editoriais"],
   ["jornatec_editorial_trash", "deleted_at", "Itens enviados à lixeira"],
   ["jornatec_admin_audit", "created_at", "Auditoria administrativa"],
-  ["jornatec_role_audit", "created_at", "Histórico de cargos"],
+  ["jornatec_role_audit", "created_at", "Histórico de cargos", true],
   ["jornatec_reader_suggestions", "created_at", "Sugestões de leitores"],
   ["jornatec_image_consents", "created_at", "Autorizações de imagem"],
 ]);
@@ -86,9 +86,15 @@ async function exportSchoolYear(host, form) {
     if (!Number.isInteger(year) || year < 2000 || year > 2200) throw new Error("Informe um ano válido entre 2000 e 2200.");
     const start = `${year}-01-01T00:00:00.000Z`;
     const end = `${year + 1}-01-01T00:00:00.000Z`;
-    const results = await Promise.all(archiveTables.map(async ([table, column, label]) => ({
-      table, label, rows: await readYearTable(client, table, column, start, end),
-    })));
+    const results = await Promise.all(archiveTables.map(async ([table, column, label, optional = false]) => {
+      try {
+        return { table, label, available: true, rows: await readYearTable(client, table, column, start, end) };
+      } catch (error) {
+        if (!optional) throw error;
+        return { table, label, available: false, rows: [], error: error?.message ?? String(error) };
+      }
+    }));
+    const unavailable = results.filter((item) => !item.available);
     const bundle = {
       format: "jornatec-school-year-archive",
       version: 1,
@@ -96,9 +102,13 @@ async function exportSchoolYear(host, form) {
       exported_at: new Date().toISOString(),
       exported_by: user.id,
       period: { start, end_exclusive: end },
-      note: "Pacote de preservação. Nenhum registro foi apagado, movido ou alterado.",
+      complete: unavailable.length === 0,
+      unavailable_tables: unavailable.map(({ table, label, error }) => ({ table, label, error })),
+      note: unavailable.length
+        ? "Arquivo parcial: uma ou mais tabelas opcionais não estavam disponíveis. Confira unavailable_tables antes de tratar esta cópia como arquivo completo. Nenhum registro foi apagado, movido ou alterado."
+        : "Pacote de preservação completo para as tabelas consultadas. Nenhum registro foi apagado, movido ou alterado.",
       tables: Object.fromEntries(results.map(({ table, rows }) => [table, rows])),
-      summary: results.map(({ table, label, rows }) => ({ table, label, records: rows.length })),
+      summary: results.map(({ table, label, rows, available }) => ({ table, label, available, records: rows.length })),
     };
     const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -109,8 +119,10 @@ async function exportSchoolYear(host, form) {
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = `Arquivo gerado com ${results.reduce((sum, item) => sum + item.rows.length, 0)} registros. Guarde-o em local institucional seguro.`;
-    status.style.color = "#19734a";
+    status.textContent = unavailable.length
+      ? `Arquivo parcial gerado com ${results.reduce((sum, item) => sum + item.rows.length, 0)} registros. ${unavailable.length} tabela(s) opcional(is) indisponível(is); confira o campo unavailable_tables antes de usar como cópia completa.`
+      : `Arquivo gerado com ${results.reduce((sum, item) => sum + item.rows.length, 0)} registros. Guarde-o em local institucional seguro.`;
+    status.style.color = unavailable.length ? "#8a5a00" : "#19734a";
   } catch (error) {
     status.textContent = `Falha na exportação: ${error?.message ?? error}`;
     status.style.color = "#a33";
