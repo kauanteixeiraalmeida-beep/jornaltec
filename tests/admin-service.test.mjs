@@ -100,6 +100,16 @@ test("listagem de usuários usa a RPC protegida e normaliza resposta vazia", asy
   assert.deepEqual(await createAdminService({ getClient: () => emptyClient }).listUsers(), []);
 });
 
+test("listagem administrativa de eventos inclui a autoria para ações por responsável", async () => {
+  const client = createMockClient({ rows: [{ id: "event-1", owner_id: "user-1", title: "Aviso" }] });
+  const service = createAdminService({ getClient: () => client });
+  const rows = await service.listEvents({ limit: 20 });
+  assert.equal(rows[0].owner_id, "user-1");
+  const query = client.calls[0].state;
+  assert.match(query.selected.columns, /owner_id/);
+  assert.equal(query.limit, 20);
+});
+
 test("contagens do painel filtram documentos para conteúdo público", async () => {
   const client = createMockClient({ counts: { documents: 4, events: 2 } });
   const service = createAdminService({ getClient: () => client });
