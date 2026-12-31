@@ -100,6 +100,19 @@ test("listagem de usuários usa a RPC protegida e normaliza resposta vazia", asy
   assert.deepEqual(await createAdminService({ getClient: () => emptyClient }).listUsers(), []);
 });
 
+test("exclusão administrativa de evento chama a RPC protegida com identificador normalizado", async () => {
+  const client = createMockClient({ rpcResult: true });
+  const service = createAdminService({ getClient: () => client });
+  assert.equal(await service.deleteEvent(" event-7 "), true);
+  assert.deepEqual(client.calls[0], {
+    type: "rpc",
+    name: "jornatec_delete_event",
+    args: { p_event_id: "event-7" },
+  });
+  await assert.rejects(service.deleteEvent("  "), /Evento inválido/);
+  assert.equal(client.calls.length, 1, "Identificador inválido não deve alcançar o banco.");
+});
+
 test("listagem administrativa de eventos inclui a autoria para ações por responsável", async () => {
   const client = createMockClient({ rows: [{ id: "event-1", owner_id: "user-1", title: "Aviso" }] });
   const service = createAdminService({ getClient: () => client });
