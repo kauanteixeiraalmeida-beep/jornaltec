@@ -270,3 +270,30 @@ test("tela de convites distingue último acesso de sessões ativas", () => {
   assert.match(page,/Não representa uma lista de sessões ativas/);
   assert.match(page,/encerramento remoto de sessões/);
 });
+
+
+test("configurações públicas aplicam título e descrição sem inserir conteúdo como HTML", () => {
+  const start=html.indexOf("async function jtaLoadPublicSiteSettings()");
+  const end=html.indexOf("async function jtaLoadAdminSuggestions(host)",start);
+  assert.ok(start>=0 && end>start,"A aplicação das configurações públicas deve existir.");
+  const loader=html.slice(start,end);
+  assert.match(loader,/title\.textContent=publicTitle/);
+  assert.match(loader,/tagline\.textContent=publicTagline/);
+  assert.match(loader,/document\.title=publicTitle\+' — '\+publicTagline/);
+  assert.match(loader,/setMeta\('meta\[name="description"\]'/);
+  assert.match(loader,/setMeta\('meta\[property="og:title"\]'/);
+  assert.match(loader,/setMeta\('meta\[name="twitter:title"\]'/);
+  assert.match(loader,/adminEscape\(v\)/);
+  assert.match(loader,/message\.textContent=data\.homepage_message/);
+  assert.match(loader,/document\.documentElement\.dataset\.theme/);
+  assert.doesNotMatch(loader,/message\.innerHTML\s*=/);
+});
+
+test("falha ao carregar configurações públicas não interrompe o portal", () => {
+  const start=html.indexOf("async function jtaLoadPublicSiteSettings()");
+  const end=html.indexOf("async function jtaLoadAdminSuggestions(host)",start);
+  assert.ok(start>=0 && end>start);
+  const loader=html.slice(start,end);
+  assert.match(loader,/catch\(e\)\{console\.warn\('JornalTec: não foi possível carregar as configurações públicas\.'/);
+  assert.match(loader,/if\(!supabaseClient\)return/);
+});
