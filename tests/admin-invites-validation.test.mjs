@@ -100,6 +100,10 @@ test("alteração de cargo usa comparação otimista e recusa gravação concorr
   assert.ok(!source.includes('upsert({user_id:targetId,level,role_name:roleName'));
 });
 
+test("falhas inesperadas de banco ou Auth retornam HTTP 500, não erro de entrada 400", () => {
+  assert.ok(source.includes('return reply(500,{error:error instanceof Error?error.message:"Falha interna ao processar a solicitação."})'));
+});
+
 test("alteração de cargo também protege qualquer registro já marcado como nível Criador", () => {
   assert.ok(source.includes('if(Number(oldRole?.level)===0)return reply(403'));
   assert.ok(source.includes('Contas com nível Criador são protegidas e não podem ter o cargo alterado.'));
