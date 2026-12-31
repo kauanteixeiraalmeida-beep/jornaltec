@@ -12,6 +12,18 @@ test("admin routes beta and school-year archive to real screens", () => {
   assert.match(moduleSource, /id === "year"/);
 });
 
+test("dashboard catches service and Supabase failures instead of leaving an endless loader", () => {
+  const start = html.indexOf("async function jtaLoadDashboard(host){");
+  const end = html.indexOf("\nasync function ", start + 20);
+  assert.ok(start >= 0 && end > start, "A rotina do painel deve existir.");
+  const dashboard = html.slice(start, end);
+  assert.match(dashboard, /try\{/);
+  assert.match(dashboard, /catch\(error\)/);
+  assert.match(dashboard, /Não foi possível carregar o painel administrativo/);
+  assert.match(dashboard, /adminEscape\(error\?\.message\|\|error/);
+  assert.match(dashboard, /data-jta-refresh/);
+});
+
 test("beta screen reports capabilities without fake global toggles", () => {
   assert.match(moduleSource, /Não há alternância de flags beta persistentes no banco/);
   assert.match(moduleSource, /creatorContext\(\)/);
