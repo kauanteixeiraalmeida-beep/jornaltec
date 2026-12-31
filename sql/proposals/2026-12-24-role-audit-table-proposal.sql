@@ -35,6 +35,19 @@ alter table public.jornatec_role_audit enable row level security;
 
 revoke all on table public.jornatec_role_audit from public, anon, authenticated;
 grant select on table public.jornatec_role_audit to authenticated;
+-- A Edge Function usa service_role para inserir o histórico; explicitar o
+-- privilégio evita depender dos privilégios padrão do projeto.
+grant insert on table public.jornatec_role_audit to service_role;
+do $role_audit_sequence$
+declare
+  sequence_name text;
+begin
+  sequence_name := pg_get_serial_sequence('public.jornatec_role_audit', 'id');
+  if sequence_name is not null then
+    execute format('grant usage, select on sequence %s to service_role', sequence_name);
+  end if;
+end;
+$role_audit_sequence$;
 
 -- Remove políticas anteriores potencialmente permissivas; a política abaixo
 -- passa a ser a única regra de leitura para clientes autenticados.
