@@ -91,3 +91,11 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A expiração após 30 dias impede restauração, mas não comprova remoção física automática. A limpeza definitiva continua pendente de política e rotina segura de retenção.
 - Os testes de proteção foram alinhados à regra SQL e à policy de leitura. No commit `91289787d31c663b140959b0037227358ca6b6f7`, os workflows de push e pull request terminaram com sucesso.
 - A branch de trabalho continua separada de `main`; esta validação não publica alterações no site.
+
+## Retenção da lixeira — proposta V65 (31/12/2026)
+
+- Criada a proposta `sql/proposals/jornatec-editorial-trash-retention-v65.sql` para remover em lotes pequenos apenas linhas da lixeira que não foram restauradas e cujo `expires_at` já venceu.
+- Cada remoção gera uma linha de auditoria com o identificador do item original, autor da exclusão e datas de retenção.
+- A RPC é restrita a `service_role`; usa bloqueio `SKIP LOCKED` e limita cada lote a 500 itens.
+- O agendamento diário é opcional e só é criado se `pg_cron` já estiver instalado e acessível. Sem essa extensão, a rotina não fica automaticamente ativa.
+- **A proposta não foi aplicada.** É necessário conferir o schema, a disponibilidade/permissão de `pg_cron` e testar a rotina no projeto Supabase correto antes de habilitar exclusão definitiva.
