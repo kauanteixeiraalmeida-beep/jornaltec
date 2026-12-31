@@ -22,6 +22,22 @@ async function listAllAuthUsers(admin: ReturnType<typeof createClient>) {
   }
   throw new Error("A listagem ultrapassou o limite de segurança de 100 mil contas; refine a consulta antes de continuar.");
 }
+async function listAllUserRoles(admin: ReturnType<typeof createClient>) {
+  const roles: any[] = [];
+  const perPage = 1000;
+  for (let page = 0; page < 100; page++) {
+    const from = page * perPage;
+    const { data, error } = await admin
+      .from("jornatec_user_roles")
+      .select("user_id,level,role_name")
+      .range(from, from + perPage - 1);
+    if (error) throw error;
+    const batch = data || [];
+    roles.push(...batch);
+    if (batch.length < perPage) return roles;
+  }
+  throw new Error("A listagem ultrapassou o limite de segurança de 100 mil cargos; refine a consulta antes de continuar.");
+}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "Método não permitido." });
@@ -34,8 +50,8 @@ Deno.serve(async (req: Request) => {
     const {data:isCreator,error:creatorError}=await userClient.rpc("jornatec_is_creator");if(creatorError)throw creatorError;if(isCreator!==true)return reply(403,{error:"Somente a conta Criador pode gerenciar convites."});
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});let body:Record<string,unknown>;try{const parsed=await req.json();if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return reply(400,{error:"O corpo da solicitação deve ser um objeto JSON."});body=parsed as Record<string,unknown>;}catch{return reply(400,{error:"Corpo JSON inválido."});}const action=String(body.action||"list");
     if(action==="list"){
-      const [authUsers,{data:roles,error:rolesError}]=await Promise.all([listAllAuthUsers(admin),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
-      if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
+      const [authUsers,roles]=await Promise.all([listAllAuthUsers(admin),listAllUserRoles(admin)]);
+      const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
       const now=Date.now();const users=authUsers.map((u:any)=>{const role:any=roleMap.get(u.id);const banExpiresAt=u.banned_until?Date.parse(u.banned_until):NaN;const isCurrentlyBanned=Number.isFinite(banExpiresAt)&&banExpiresAt>now;return{id:u.id,email:u.email||"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,invited_at:u.invited_at,confirmed_at:u.email_confirmed_at,level:role?.level??5,role_name:role?.role_name||"Leitor (padrão)",status:isCurrentlyBanned?"bloqueado":u.email_confirmed_at?"ativo":u.invited_at?"convite pendente":"não confirmado"};}).sort((a:any,b:any)=>String(b.created_at).localeCompare(String(a.created_at)));
       return reply(200,{users});
     }
