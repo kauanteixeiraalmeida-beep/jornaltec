@@ -235,7 +235,7 @@ test("listagem e alteração de cargos permanecem restritas ao Criador", () => {
   assert.match(page,/jornatec_list_user_roles/);
   assert.match(page,/n===0\?'Criador'/);
   assert.match(page,/n===0\?'disabled':''/);
-  assert.match(page,/Conta Criador protegida/);
+  assert.match(page,/Criador — reservado/);
   assert.match(page,/data-jta-role-save/);
   assert.doesNotMatch(page,/input[^>]+name=["']email["']/i);
   assert.doesNotMatch(page,/name=["']password["']/i);
