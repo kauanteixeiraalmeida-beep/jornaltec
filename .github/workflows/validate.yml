@@ -1,9 +1,10 @@
-name: Validar JornalTec V64
+name: Validar JornalTec V65
 
 on:
   push:
     branches:
       - v64-foundation
+      - v65-admin-complete
   pull_request:
     branches:
       - main

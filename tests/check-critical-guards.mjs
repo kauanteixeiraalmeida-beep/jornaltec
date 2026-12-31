@@ -108,9 +108,9 @@ assert.ok(permissionMatrix.includes("não fornecem regras por cargo"), "A matriz
 console.log("OK: nível de leitor e matriz de permissões administrativa verificados.");
 
 const auditPage = functionBody(html, "async function jtaLoadAudit(host){");
-assert.ok(auditPage.includes("jtaQueryTable('jornatec_admin_audit','*',200)"), "A auditoria deve consultar os registros administrativos.");
+assert.ok(auditPage.includes("jtaQueryTable('jornatec_admin_audit','*',201)"), "A auditoria deve consultar os registros administrativos.");
 assert.ok(auditPage.includes("if(level===0)"), "O histórico de cargos deve respeitar a restrição de leitura exclusiva do Criador.");
-assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',200)"), "A auditoria do Criador deve incluir alterações de cargos.");
+assert.ok(auditPage.includes("jtaQueryTable('jornatec_role_audit','*',201)"), "A auditoria do Criador deve incluir alterações de cargos.");
 assert.ok(auditPage.includes("Alteração de cargo"), "Alterações de nível devem ser identificadas no histórico.");
 assert.ok(auditPage.includes("rawLevel===null||rawLevel===undefined?null:Number(rawLevel)"), "A auditoria não pode converter ausência de cargo em nível 0.");
 assert.ok(auditPage.includes("if(level===0)"), "A leitura do histórico de cargos deve exigir nível Criador confirmado.");
@@ -141,7 +141,9 @@ const categoryActions = functionBody(html, "async function jtaHandleCategoryActi
 assert.ok(categoryActions.includes("target.dataset.jtaCategoryOwner!==me"), "A interface deve bloquear tentativas de alterar categorias de terceiros.");
 assert.ok(categoryActions.includes(".eq('owner_id',me)"), "Atualização e exclusão devem limitar a operação ao proprietário.");
 assert.ok(html.includes("async function jtaLoadAdminComments(host, search=''){"), "A caixa de comentários deve ter tela própria.");
-assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at')"), "A caixa de comentários deve usar os campos reais e não inventar status de moderação.");
+assert.ok(html.includes("from('comments').select('id,author_name,author_email,body,document_id,user_id,created_at,is_hidden,moderation_note,moderated_at')"), "A caixa de comentários deve consultar os campos reais de moderação.");
+assert.ok(html.includes("jornatec_moderate_comment"), "A moderação deve usar a RPC protegida pelo servidor.");
+assert.ok(html.includes("data-jta-comment-moderate"), "A interface deve permitir ocultar e restaurar comentários.");
 assert.ok(html.includes("jtaLoadAdminMedia(host, search='', kindFilter='all')"), "A biblioteca de mídia deve ter filtros por tipo.");
 assert.ok(html.includes("data-jta-media-search") && html.includes('id="jta-media-filter"'), "Os filtros da biblioteca de mídia devem estar conectados.");
 assert.ok(html.includes("jtaLoadAdminVersions(host, search='')"), "O histórico deve permitir consultar snapshots.");
@@ -205,7 +207,8 @@ console.log("OK: formulário estruturado de entrevistas integrado à fila editor
 
 
 const trashRestoreProposal = fs.readFileSync("sql/proposals/jornatec-restore-trash-owner-guard-v64.sql", "utf8");
-assert.ok(trashRestoreProposal.includes("v_level = 4 and v_item.submitted_by <> auth.uid()"), "A proposta da lixeira deve impedir nível 4 de restaurar itens de outros autores.");
+assert.ok(trashRestoreProposal.includes("v_level = 4 and v_item.submitted_by is distinct from auth.uid()"), "A proposta da lixeira deve impedir nível 4 de restaurar itens de outros autores, inclusive quando o autor está nulo.");
+assert.ok(trashRestoreProposal.includes("drop policy if exists jt_editorial_trash_read") && trashRestoreProposal.includes("snapshot->>'submitted_by' = auth.uid()::text"), "A leitura da lixeira deve ser limitada por autoria via RLS.");
 assert.ok(trashRestoreProposal.includes("v_level not in (0, 4)"), "A proposta da lixeira deve manter apenas níveis 0 e 4 autorizados.");
 assert.ok(trashRestoreProposal.includes("v_item public.jornatec_editorial_queue"), "A proposta deve consultar e bloquear o item original antes de restaurar.");
 assert.ok(trashRestoreProposal.includes("restored_at is null") && trashRestoreProposal.includes("expires_at > now()"), "A proposta deve preservar expiração e restauração única.");
@@ -296,3 +299,18 @@ assert.ok(html.includes("await jtaLoadPublicSiteSettings();await restoreSession(
 assert.ok(html.includes("if(id==='settings'){jtaLoadSiteSettings(c);return;}"), "A rota de configurações deve abrir a tela funcional.");
 assert.ok(html.includes("const settingsForm=e.target.closest('[data-jta-site-settings-form]')"), "O formulário de configurações deve salvar no evento de envio, não no clique.");
 console.log("OK: configurações públicas persistentes e acesso exclusivo do Criador verificados.");
+
+
+const publicSettingsStart=html.indexOf("async function jtaLoadPublicSiteSettings(){");
+const publicSettingsEnd=html.indexOf("\nasync function jtaLoadAdminSuggestions(",publicSettingsStart);
+assert.ok(publicSettingsStart>=0&&publicSettingsEnd>publicSettingsStart,"A rotina pública de configurações deve estar isolada para validação.");
+const publicSettings=html.slice(publicSettingsStart,publicSettingsEnd);
+assert.match(publicSettings,/String\(data\.public_title\|\|'JornalTec'\)\.trim\(\)\|\|'JornalTec'/,"Título ausente ou composto só por espaços deve voltar ao nome padrão.");
+assert.match(publicSettings,/String\(data\.tagline\|\|'As notícias da nossa comunidade escolar\.'\)\.trim\(\)\|\|'As notícias da nossa comunidade escolar\.'/,"Frase pública ausente ou vazia deve usar uma descrição padrão.");
+assert.match(publicSettings,/Array\.isArray\(data\.homepage_highlights\)/,"Destaques inválidos não podem ser tratados como uma lista confiável.");
+assert.match(publicSettings,/filter\(v=>typeof v==='string'&&v\.trim\(\)\)/,"Destaques devem ignorar valores não textuais e strings vazias.");
+assert.match(publicSettings,/\.slice\(0,6\)/,"A página pública deve respeitar o limite de seis destaques mesmo se o banco retornar mais.");
+assert.match(publicSettings,/else message\?\.remove\(\)/,"Mensagem removida no banco deve desaparecer do portal sem deixar conteúdo antigo.");
+assert.match(publicSettings,/else highlights\?\.remove\(\)/,"Lista vazia ou inválida deve remover destaques antigos do portal.");
+assert.match(publicSettings,/catch\(e\)\{console\.warn\('JornalTec: não foi possível carregar as configurações públicas\.'/,"Falha de configuração pública deve ser isolada e não bloquear o restante do portal.");
+console.log("OK: configurações públicas tolerantes a dados ausentes, inválidos e limites de conteúdo.");

@@ -2,7 +2,23 @@
 -- Motivo: a função atual permite que qualquer usuário nível 4 restaure
 -- qualquer item, mesmo quando o item original pertence a outro autor.
 -- A correção preserva o Criador (nível 0) e restringe nível 4 ao próprio item.
+-- IS DISTINCT FROM também bloqueia registros legados sem submitted_by (NULL).
 -- CREATE OR REPLACE preserva os privilégios ACL já existentes da função.
+
+-- A política histórica permite leitura de toda a lixeira por qualquer nível 4.
+-- Substituímos apenas essa política: Criador vê tudo; Publicador vê somente
+-- snapshots cujo submitted_by corresponde à própria sessão autenticada.
+drop policy if exists jt_editorial_trash_read on public.jornatec_editorial_trash;
+create policy jt_editorial_trash_read
+  on public.jornatec_editorial_trash for select to authenticated
+  using (
+    public.jornatec_current_access_level() = 0
+    or (
+      public.jornatec_current_access_level() = 4
+      and snapshot->>'submitted_by' = auth.uid()::text
+    )
+  );
+
 
 create or replace function public.jornatec_restore_editorial_from_trash(p_trash_id uuid)
 returns public.jornatec_editorial_trash
@@ -46,7 +62,7 @@ begin
     raise exception 'O item editorial original não existe mais.';
   end if;
 
-  if v_level = 4 and v_item.submitted_by <> auth.uid() then
+  if v_level = 4 and v_item.submitted_by is distinct from auth.uid() then
     raise exception 'Publicadores só podem restaurar itens enviados por sua própria conta.';
   end if;
 
