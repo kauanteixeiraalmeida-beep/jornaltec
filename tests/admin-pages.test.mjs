@@ -24,6 +24,17 @@ test("dashboard catches service and Supabase failures instead of leaving an endl
   assert.match(dashboard, /data-jta-refresh/);
 });
 
+test("health diagnostic reuses one Supabase client and offers a retry action", () => {
+  const start = html.indexOf("async function jtaLoadHealth(host){");
+  const end = html.indexOf("\nasync function ", start + 20);
+  assert.ok(start >= 0 && end > start, "O diagnóstico de saúde deve existir.");
+  const health = html.slice(start, end);
+  assert.match(health, /const sb=await requireSB\(\)/);
+  assert.match(health, /data-jta-health-refresh/);
+  assert.match(html, /const refreshHealth=e\.target\.closest\('\[data-jta-health-refresh\]'\);if\(refreshHealth\)jtaLoadHealth/);
+  assert.match(health, /catch\(e\)/);
+});
+
 test("beta screen reports capabilities without fake global toggles", () => {
   assert.match(moduleSource, /Não há alternância de flags beta persistentes no banco/);
   assert.match(moduleSource, /creatorContext\(\)/);
