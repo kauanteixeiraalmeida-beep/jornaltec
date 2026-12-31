@@ -115,3 +115,12 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A proposta da tabela `jornatec_role_audit` agora concede explicitamente `INSERT` à role `service_role`, usada pela Edge Function, e concede `USAGE`/`SELECT` na sequência de identidade descoberta por `pg_get_serial_sequence`.
 - A leitura continua limitada a usuários autenticados que passam por `jornatec_is_creator()`; `anon` e `authenticated` não recebem permissões de escrita.
 - Foi adicionado teste automatizado para os privilégios de tabela e sequência. A proposta SQL continua **não aplicada** e deve ser revisada no projeto Supabase correto antes de execução.
+
+
+## Validação da gestão de convites e acessos — 31/12/2026
+
+- A cobertura da tela de convites verifica a autorização exclusiva do Criador, a ausência do nível 0 no formulário, a proteção visual da conta Criador e a separação entre a função de listagem e a função que envia convites.
+- A tela de histórico de acessos explicita que \`last_sign_in_at\` é o último login conhecido, não uma lista de sessões ativas; encerramento remoto de sessões não é anunciado como disponível.
+- Um teste inicialmente falhou por procurar a ação de envio dentro da função de listagem, embora o código implemente o envio em \`jtaSubmitInvite\`. O teste foi corrigido para verificar a função responsável, sem alterar o comportamento da aplicação.
+- No commit \`ccf755c9124a91d5bda2208cbabecb8ddbbcb839\`, os workflows de push e pull request terminaram com sucesso. A validação incluiu a checagem do JavaScript embutido, os contratos administrativos e a geração do build.
+- A Edge Function \`jornatec-admin-invites\` e a proposta de tabela de auditoria ainda precisam ser implantadas/aplicadas e verificadas no projeto Supabase correto. O sucesso do build não comprova implantação remota nem disponibilidade operacional dos convites.
