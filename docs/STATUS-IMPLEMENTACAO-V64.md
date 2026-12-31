@@ -146,3 +146,11 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A remoção de mensagem ou destaques no banco deve remover também os elementos antigos do portal.
 - Falhas ao carregar as configurações ficam isoladas na rotina pública e não devem interromper a inicialização do restante do site.
 - A cobertura verifica o comportamento do código; não substitui teste visual no navegador nem confirma alterações no banco remoto.
+
+
+## Painel administrativo: recuperação de falhas (31/12/2026)
+
+- A rotina do painel agora captura falhas do serviço administrativo e das consultas ao Supabase.
+- Em vez de deixar o indicador de carregamento permanentemente visível, apresenta mensagem de erro escapada e ação de nova tentativa.
+- A proteção é local ao painel; não mascara falhas nem declara que consultas indisponíveis tiveram sucesso.
+- Teste automatizado cobre o bloco de recuperação e o botão de nova tentativa.
