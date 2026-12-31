@@ -299,3 +299,18 @@ assert.ok(html.includes("await jtaLoadPublicSiteSettings();await restoreSession(
 assert.ok(html.includes("if(id==='settings'){jtaLoadSiteSettings(c);return;}"), "A rota de configurações deve abrir a tela funcional.");
 assert.ok(html.includes("const settingsForm=e.target.closest('[data-jta-site-settings-form]')"), "O formulário de configurações deve salvar no evento de envio, não no clique.");
 console.log("OK: configurações públicas persistentes e acesso exclusivo do Criador verificados.");
+
+
+const publicSettingsStart=html.indexOf("async function jtaLoadPublicSiteSettings(){");
+const publicSettingsEnd=html.indexOf("\nasync function jtaLoadAdminSuggestions(",publicSettingsStart);
+assert.ok(publicSettingsStart>=0&&publicSettingsEnd>publicSettingsStart,"A rotina pública de configurações deve estar isolada para validação.");
+const publicSettings=html.slice(publicSettingsStart,publicSettingsEnd);
+assert.match(publicSettings,/String\(data\.public_title\|\|'JornalTec'\)\.trim\(\)\|\|'JornalTec'/,"Título ausente ou composto só por espaços deve voltar ao nome padrão.");
+assert.match(publicSettings,/String\(data\.tagline\|\|'As notícias da nossa comunidade escolar\.'\)\.trim\(\)\|\|'As notícias da nossa comunidade escolar\.'/,"Frase pública ausente ou vazia deve usar uma descrição padrão.");
+assert.match(publicSettings,/Array\.isArray\(data\.homepage_highlights\)/,"Destaques inválidos não podem ser tratados como uma lista confiável.");
+assert.match(publicSettings,/filter\(v=>typeof v==='string'&&v\.trim\(\)\)/,"Destaques devem ignorar valores não textuais e strings vazias.");
+assert.match(publicSettings,/\.slice\(0,6\)/,"A página pública deve respeitar o limite de seis destaques mesmo se o banco retornar mais.");
+assert.match(publicSettings,/else message\?\.remove\(\)/,"Mensagem removida no banco deve desaparecer do portal sem deixar conteúdo antigo.");
+assert.match(publicSettings,/else highlights\?\.remove\(\)/,"Lista vazia ou inválida deve remover destaques antigos do portal.");
+assert.match(publicSettings,/catch\(e\)\{console\.warn\('JornalTec: não foi possível carregar as configurações públicas\.'/,"Falha de configuração pública deve ser isolada e não bloquear o restante do portal.");
+console.log("OK: configurações públicas tolerantes a dados ausentes, inválidos e limites de conteúdo.");
