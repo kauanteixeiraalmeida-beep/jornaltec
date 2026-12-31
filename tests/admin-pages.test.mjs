@@ -26,6 +26,16 @@ test("school-year export is creator-only, year-filtered and non-destructive", ()
   assert.doesNotMatch(moduleSource, /\.update\(/);
 });
 
+test("year archive labels the unverified role-audit table as optional and marks partial exports", () => {
+  assert.match(moduleSource, /\["jornatec_role_audit", "created_at", "Histórico de cargos", true\]/);
+  assert.match(moduleSource, /optional = false/);
+  assert.match(moduleSource, /if \(!optional\) throw error/);
+  assert.match(moduleSource, /complete: unavailable\.length === 0/);
+  assert.match(moduleSource, /unavailable_tables:/);
+  assert.match(moduleSource, /Arquivo parcial:/);
+  assert.match(moduleSource, /tabela\(s\) opcional\(is\) indisponível\(is\)/);
+});
+
 test("year archive pagination is stable and accepts exactly 10,000 rows", () => {
   assert.match(moduleSource, /\.order\(timeColumn, \{ ascending: true \}\)\.order\("id", \{ ascending: true \}\)/);
   assert.match(moduleSource, /offset <= 10000/);
