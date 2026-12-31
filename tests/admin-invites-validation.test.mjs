@@ -120,9 +120,12 @@ test("alteração de cargo também protege qualquer registro já marcado como n�
 test("listagem de cargos percorre todas as páginas sem truncar em 1.000 registros", () => {
   assert.ok(source.includes("async function listAllUserRoles"));
   assert.ok(source.includes('.from("jornatec_user_roles")'));
-  assert.ok(source.includes('.range(from, from + perPage - 1)'));
+  assert.ok(source.includes('.order("user_id", { ascending: true })'));
+  assert.ok(source.includes('.limit(perPage)'));
+  assert.ok(source.includes('query.gt("user_id", cursor)'));
+  assert.ok(source.includes("let cursor: string | null = null"));
   assert.ok(source.includes("page < 100"));
   assert.ok(source.includes("if (batch.length < perPage) return roles"));
   assert.ok(source.includes("listAllUserRoles(admin)"));
-  assert.ok(!source.includes('admin.from("jornatec_user_roles").select("user_id,level,role_name")])'));
+  assert.ok(!source.includes('.range(from, from + perPage - 1)'));
 });
