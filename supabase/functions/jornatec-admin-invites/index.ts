@@ -52,6 +52,7 @@ Deno.serve(async (req: Request) => {
       if(targetError)throw targetError;if(!target?.user) return reply(404,{error:"Conta não encontrada."});
       if(creatorLookupError)throw creatorLookupError;if(creatorAccount)return reply(403,{error:"A conta Criador é protegida e não pode ser alterada."});
       if(oldRoleError)throw oldRoleError;
+      if(Number(oldRole?.level)===0)return reply(403,{error:"Contas com nível Criador são protegidas e não podem ter o cargo alterado."});
       // Timestamp com precisão adicional para identificar exclusivamente esta escrita
       // durante a eventual reversão após falha de auditoria.
       const roleWriteAt=new Date().toISOString().replace(/\.(\d{3})Z$/,(_,ms)=>'.'+ms+String(crypto.getRandomValues(new Uint16Array(1))[0]%1000).padStart(3,'0')+'Z');
