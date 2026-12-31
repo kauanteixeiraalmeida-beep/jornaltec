@@ -158,3 +158,17 @@ test("restore-trash SQL proposal blocks level-4 cross-author and null-owner rest
   assert.match(proposal, /insert into public\.jornatec_admin_audit/);
   assert.match(proposal, /PROPOSTA NÃO APLICADA|proposta/i);
 });
+
+test("trash retention proposal purges only expired unrestored rows in audited service batches", () => {
+  const proposal = fs.readFileSync("sql/proposals/jornatec-editorial-trash-retention-v65.sql", "utf8");
+  assert.match(proposal, /PROPOSTA NÃO APLICADA/);
+  assert.match(proposal, /auth\.role\(\).*service_role/s);
+  assert.match(proposal, /restored_at is null[\s\S]*expires_at <= now\(\)/);
+  assert.match(proposal, /for update skip locked/i);
+  assert.match(proposal, /least\(coalesce\(p_batch_size, 500\), 500\)/);
+  assert.match(proposal, /expired_trash_purged/);
+  assert.match(proposal, /jornatec_admin_audit/);
+  assert.match(proposal, /pg_cron ausente/);
+  assert.doesNotMatch(proposal, /delete from public\.jornatec_editorial_queue/i);
+  assert.doesNotMatch(proposal, /delete from storage\./i);
+});
