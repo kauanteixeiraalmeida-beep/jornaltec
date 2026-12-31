@@ -224,3 +224,19 @@ test("auditoria em tempo real também atualiza quando o histórico de cargos mud
   assert.ok(html.includes("audit:['jornatec_admin_audit','jornatec_role_audit']"));
   assert.ok(html.includes("'jornatec_editorial_trash','jornatec_admin_audit','jornatec_role_audit','categories'"));
 });
+
+
+test("listagem e alteração de cargos permanecem restritas ao Criador", () => {
+  const start=html.indexOf("async function loadAdminUsers(host)");
+  const end=html.indexOf("async function loadAdminTeam(host)",start);
+  assert.ok(start>=0 && end>start,"A tela de usuários deve existir.");
+  const page=html.slice(start,end);
+  assert.match(page,/if\(level!==0\)/);
+  assert.match(page,/jornatec_list_user_roles/);
+  assert.match(page,/n===0\?'Criador'/);
+  assert.match(page,/n===0\?'disabled':''/);
+  assert.match(page,/Conta Criador protegida/);
+  assert.match(page,/data-jta-role-save/);
+  assert.doesNotMatch(page,/input[^>]+name=["']email["']/i);
+  assert.doesNotMatch(page,/name=["']password["']/i);
+});
