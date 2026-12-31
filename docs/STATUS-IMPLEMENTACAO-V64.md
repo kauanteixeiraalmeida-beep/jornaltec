@@ -137,3 +137,12 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - Teste dedicado verifica atualização do título, frase pública, descrição SEO, Open Graph e Twitter Cards.
 - O teste também exige uso de `textContent` para mensagem e destaques, substituição dos chips com `replaceChildren` e ausência de atribuições a `innerHTML` na rotina pública.
 - Teste registrado no commit `c82f141`; execução dos workflows ainda precisa ser confirmada.
+
+
+## Robustez das configurações públicas — cobertura adicional (31/12/2026)
+
+- Testes verificam os valores padrão quando título ou frase pública estão ausentes/vazios.
+- Destaques passam por validação de tipo, remoção de itens vazios e limite máximo de seis elementos.
+- A remoção de mensagem ou destaques no banco deve remover também os elementos antigos do portal.
+- Falhas ao carregar as configurações ficam isoladas na rotina pública e não devem interromper a inicialização do restante do site.
+- A cobertura verifica o comportamento do código; não substitui teste visual no navegador nem confirma alterações no banco remoto.
