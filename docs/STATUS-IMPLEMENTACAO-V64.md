@@ -99,3 +99,12 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A RPC é restrita a `service_role`; usa bloqueio `SKIP LOCKED` e limita cada lote a 500 itens.
 - O agendamento diário é opcional e só é criado se `pg_cron` já estiver instalado e acessível. Sem essa extensão, a rotina não fica automaticamente ativa.
 - **A proposta não foi aplicada.** É necessário conferir o schema, a disponibilidade/permissão de `pg_cron` e testar a rotina no projeto Supabase correto antes de habilitar exclusão definitiva.
+
+
+## Contas e cargos — integridade da listagem (31/12/2026)
+
+- A listagem de contas percorre as páginas do Supabase Auth; a listagem de cargos também percorre lotes de até 1.000 registros, usando cursor ordenado por user_id para evitar deslocamentos instáveis.
+- As duas consultas são executadas em paralelo e possuem limite de segurança de 100 mil registros; ao atingir o limite sem concluir, a função retorna erro explícito em vez de apresentar uma lista aparentemente completa.
+- A interface identifica contas de nível 0 como **Conta Criador protegida** e não apresenta controles de alteração para elas. A proteção também permanece validada no servidor, tanto pelo cadastro de Criador quanto pelo nível existente.
+- Os testes automatizados cobrem a paginação por cursor e a ausência do formulário de alteração para o Criador.
+- A validação dos commits d7e2d86 e 7e4be07 terminou com sucesso nos workflows de push e pull request. A branch de desenvolvimento permanece separada de main; a função Edge ainda precisa ser implantada e testada no projeto Supabase correto antes de considerar a gestão de cargos disponível em produção.
