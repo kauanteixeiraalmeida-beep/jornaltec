@@ -103,5 +103,5 @@ Deno.serve(async (req: Request) => {
       return reply(200,{ok:true,user:{id:invitedUser.id,email,level,role_name:roleName,status:"convite enviado"},audit_warning:null});
     }
     return reply(400,{error:"Ação não reconhecida."});
-  }catch(error){console.error("jornatec-admin-invites:",error);return reply(400,{error:error instanceof Error?error.message:"Falha ao processar solicitação."});}
+  }catch(error){console.error("jornatec-admin-invites:",error);return reply(500,{error:error instanceof Error?error.message:"Falha interna ao processar a solicitação."});}
 });
