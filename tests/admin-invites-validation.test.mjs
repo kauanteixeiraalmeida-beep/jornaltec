@@ -100,6 +100,13 @@ test("alteração de cargo usa comparação otimista e recusa gravação concorr
   assert.ok(!source.includes('upsert({user_id:targetId,level,role_name:roleName'));
 });
 
+test("corpo JSON inválido ou não objeto é recusado sem cair na listagem padrão", () => {
+  assert.ok(source.includes('let body:Record<string,unknown>;try{const parsed=await req.json();'));
+  assert.ok(source.includes('Array.isArray(parsed))return reply(400,{error:"O corpo da solicitação deve ser um objeto JSON."})'));
+  assert.ok(source.includes('catch{return reply(400,{error:"Corpo JSON inválido."})}'));
+  assert.ok(!source.includes('req.json().catch(()=>({}))'));
+});
+
 test("falhas inesperadas de banco ou Auth retornam HTTP 500, não erro de entrada 400", () => {
   assert.ok(source.includes('return reply(500,{error:error instanceof Error?error.message:"Falha interna ao processar a solicitação."})'));
 });
