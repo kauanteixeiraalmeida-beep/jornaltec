@@ -181,8 +181,8 @@ test("conta Criador aparece protegida e não recebe formulário de alteração d
 
 test("role audit proposal grants explicit insert and identity-sequence access to service_role", () => {
   const proposal = fs.readFileSync("sql/proposals/2026-12-24-role-audit-table-proposal.sql", "utf8");
-  assert.match(proposal, /grant insert on table public\\.jornatec_role_audit to service_role/i);
-  assert.match(proposal, /pg_get_serial_sequence\\('public\\.jornatec_role_audit', 'id'\\)/);
-  assert.match(proposal, /grant usage, select on sequence %s to service_role/i);
-  assert.match(proposal, /grant select on table public\\.jornatec_role_audit to authenticated/i);
+  assert.ok(proposal.includes("grant insert on table public.jornatec_role_audit to service_role"));
+  assert.ok(proposal.includes("pg_get_serial_sequence('public.jornatec_role_audit', 'id')"));
+  assert.ok(proposal.includes("grant usage, select on sequence %s to service_role"));
+  assert.ok(proposal.includes("grant select on table public.jornatec_role_audit to authenticated"));
 });
