@@ -99,3 +99,8 @@ test("alteração de cargo usa comparação otimista e recusa gravação concorr
   assert.ok(source.includes("getRandomValues(new Uint16Array(1))"));
   assert.ok(!source.includes('upsert({user_id:targetId,level,role_name:roleName'));
 });
+
+test("alteração de cargo também protege qualquer registro já marcado como nível Criador", () => {
+  assert.ok(source.includes('if(Number(oldRole?.level)===0)return reply(403'));
+  assert.ok(source.includes('Contas com nível Criador são protegidas e não podem ter o cargo alterado.'));
+});
