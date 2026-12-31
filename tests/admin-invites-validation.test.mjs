@@ -129,3 +129,20 @@ test("listagem de cargos percorre todas as páginas sem truncar em 1.000 registr
   assert.ok(source.includes("listAllUserRoles(admin)"));
   assert.ok(!source.includes('.range(from, from + perPage - 1)'));
 });
+
+
+test("auditoria de cargos registra autor, conta-alvo e valores anteriores e novos", () => {
+  const updateAudit = source.match(/admin\.from\("jornatec_role_audit"\)\.insert\(\{actor_id:userData\.user\.id,target_user_id:targetId,old_level:oldRole\?\.level\?\?5,new_level:level,old_role_name:oldRole\?\.role_name\?\?"Leitor \(padrão\)",new_role_name:roleName\}\)/);
+  const inviteAudit = source.match(/admin\.from\("jornatec_role_audit"\)\.insert\(\{actor_id:userData\.user\.id,target_user_id:invitedUser\.id,old_level:null,new_level:level,old_role_name:null,new_role_name:roleName\}\)/);
+  assert.ok(updateAudit, "A alteração precisa guardar autor, alvo e os cargos anterior/novo.");
+  assert.ok(inviteAudit, "O convite precisa guardar autor, conta-alvo e cargo concedido.");
+});
+
+test("convite não é considerado concluído antes de validar e auditar o cargo", () => {
+  const inviteStart = source.indexOf('if(action==="invite")');
+  const auditWrite = source.indexOf('admin.from("jornatec_role_audit").insert', inviteStart);
+  const success = source.indexOf('return reply(200,{ok:true,user:{id:invitedUser.id', inviteStart);
+  assert.ok(inviteStart >= 0 && auditWrite > inviteStart && success > auditWrite);
+  assert.ok(source.indexOf("if(roleError)", inviteStart) < auditWrite);
+  assert.ok(source.indexOf("if(auditError)", auditWrite) < success);
+});
