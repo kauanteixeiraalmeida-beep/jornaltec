@@ -115,3 +115,14 @@ test("alteração de cargo também protege qualquer registro já marcado como n�
   assert.ok(source.includes('if(Number(oldRole?.level)===0)return reply(403'));
   assert.ok(source.includes('Contas com nível Criador são protegidas e não podem ter o cargo alterado.'));
 });
+
+
+test("listagem de cargos percorre todas as páginas sem truncar em 1.000 registros", () => {
+  assert.ok(source.includes("async function listAllUserRoles"));
+  assert.ok(source.includes('.from("jornatec_user_roles")'));
+  assert.ok(source.includes('.range(from, from + perPage - 1)'));
+  assert.ok(source.includes("page < 100"));
+  assert.ok(source.includes("if (batch.length < perPage) return roles"));
+  assert.ok(source.includes("listAllUserRoles(admin)"));
+  assert.ok(!source.includes('admin.from("jornatec_user_roles").select("user_id,level,role_name")])'));
+});
