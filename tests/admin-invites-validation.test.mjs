@@ -146,3 +146,31 @@ test("convite não é considerado concluído antes de validar e auditar o cargo"
   assert.ok(source.indexOf("if(roleError)", inviteStart) < auditWrite);
   assert.ok(source.indexOf("if(auditError)", auditWrite) < success);
 });
+
+
+test("Edge Function exige método POST e valida a identidade antes de usar privilégios administrativos", () => {
+  const methodGuard = source.indexOf('if (req.method !== "POST")');
+  const tokenGuard = source.indexOf('if(!token)return reply(401');
+  const identityCheck = source.indexOf('userClient.auth.getUser(token)');
+  const creatorCheck = source.indexOf('userClient.rpc("jornatec_is_creator")');
+  const adminClient = source.indexOf('createClient(url,service');
+  assert.ok(methodGuard >= 0 && tokenGuard > methodGuard);
+  assert.ok(identityCheck > tokenGuard);
+  assert.ok(creatorCheck > identityCheck);
+  assert.ok(adminClient > creatorCheck, "O cliente service_role só pode ser criado depois da validação do Criador.");
+});
+
+test("Edge Function rejeita ações desconhecidas sem executar operações administrativas", () => {
+  assert.ok(source.includes('return reply(400,{error:"Ação não reconhecida."})'));
+  assert.ok(source.includes('if(action==="list")'));
+  assert.ok(source.includes('if(action==="update_role")'));
+  assert.ok(source.includes('if(action==="invite")'));
+});
+
+test("Edge Function trata preflight CORS sem executar operações protegidas", () => {
+  const preflight = source.indexOf('if (req.method === "OPTIONS")');
+  const methodGuard = source.indexOf('if (req.method !== "POST")');
+  const auth = source.indexOf('req.headers.get("Authorization")');
+  assert.ok(preflight >= 0 && methodGuard > preflight && auth > methodGuard);
+  assert.ok(source.includes('"Access-Control-Allow-Methods":"POST, OPTIONS"'));
+});
