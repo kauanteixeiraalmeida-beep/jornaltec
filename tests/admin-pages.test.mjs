@@ -218,3 +218,9 @@ test("site settings do not activate unimplemented operational controls from the 
   assert.doesNotMatch(page,/name="comments_enabled"/);
   assert.doesNotMatch(page,/name="max_upload_mb"/);
 });
+
+
+test("auditoria em tempo real também atualiza quando o histórico de cargos muda", () => {
+  assert.ok(html.includes("audit:['jornatec_admin_audit','jornatec_role_audit']"));
+  assert.ok(html.includes("'jornatec_editorial_trash','jornatec_admin_audit','jornatec_role_audit','categories'"));
+});
