@@ -251,7 +251,10 @@ test("tela de convites exige Criador e não oferece nível Criador no formulári
   assert.match(page,/jornatec-admin-invites/);
   assert.match(page,/action:'list'/);
   assert.match(page,/data-jta-invite-form/);
-  assert.match(page,/action:'invite'/);
+  const submitStart=html.indexOf("async function jtaSubmitInvite(form)");
+  const submitEnd=html.indexOf("async function jtaLoadSiteSettings(host)",submitStart);
+  assert.ok(submitStart>=0 && submitEnd>submitStart,"O envio de convite deve existir.");
+  assert.match(html.slice(submitStart,submitEnd),/action:'invite'/);
   assert.match(page,/value="5">5 · Leitor/);
   assert.doesNotMatch(page,/option[^>]+value="0"/);
   assert.match(page,/Conta Criador protegida/);
