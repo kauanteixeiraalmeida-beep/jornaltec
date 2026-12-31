@@ -186,3 +186,35 @@ test("role audit proposal grants explicit insert and identity-sequence access to
   assert.ok(proposal.includes("grant usage, select on sequence %s to service_role"));
   assert.ok(proposal.includes("grant select on table public.jornatec_role_audit to authenticated"));
 });
+
+
+test("site settings revalidates Creator session before saving and checks all public fields", () => {
+  const start=html.indexOf("async function jtaSaveSiteSettings(form)");
+  const end=html.indexOf("async function jtaLoadPublicSiteSettings()",start);
+  assert.ok(start>=0 && end>start,"A rotina de salvamento deve existir.");
+  const save=html.slice(start,end);
+  assert.match(save,/const level=await fetchAccessLevel\(\);if\(level!==0\)/);
+  assert.match(save,/await sb\.auth\.getUser\(\)/);
+  assert.match(save,/user\.id!==me/);
+  assert.match(save,/title\.length<2\|\|title\.length>80/);
+  assert.match(save,/tagline\.length<2\|\|tagline\.length>180/);
+  assert.match(save,/message\.length>500/);
+  assert.match(save,/highlights\.length>6/);
+  assert.match(save,/highlights\.some\(v=>v\.length>100\)/);
+  assert.match(save,/!\['classic','light','dark'\]\.includes\(theme\)/);
+  assert.match(save,/\.eq\('id',true\)\.select\('id'\)/);
+  assert.match(save,/if\(!data\?\.length\)throw new Error/);
+});
+
+test("site settings do not activate unimplemented operational controls from the catalog", () => {
+  const start=html.indexOf("async function jtaLoadSiteSettings(host)");
+  const end=html.indexOf("async function jtaSaveSiteSettings(form)",start);
+  assert.ok(start>=0 && end>start);
+  const page=html.slice(start,end);
+  assert.match(page,/Aguardando estrutura/);
+  assert.match(page,/Aguardando integração/);
+  assert.match(page,/A proposta SQL está no repositório, mas ainda não foi aplicada ao Supabase/);
+  assert.doesNotMatch(page,/name="maintenance_mode"/);
+  assert.doesNotMatch(page,/name="comments_enabled"/);
+  assert.doesNotMatch(page,/name="max_upload_mb"/);
+});
