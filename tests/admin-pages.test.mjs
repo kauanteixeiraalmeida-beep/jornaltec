@@ -172,3 +172,8 @@ test("trash retention proposal purges only expired unrestored rows in audited se
   assert.doesNotMatch(proposal, /delete from public\.jornatec_editorial_queue/i);
   assert.doesNotMatch(proposal, /delete from storage\./i);
 });
+
+test("conta Criador aparece protegida e não recebe formulário de alteração de cargo", () => {
+  assert.match(html, /Number\(u\.level\)===0\?'<span class=\\?"jta-tag\\?"\>Conta Criador protegida/);
+  assert.match(html, /Conta Criador protegida/);
+});
