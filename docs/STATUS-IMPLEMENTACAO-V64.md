@@ -82,3 +82,12 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - Foi criada a proposta `sql/proposals/2026-12-24-site-settings-expansion-proposal.sql`. Ela separa metadados públicos de controles operacionais privados e aplica RLS exclusiva do Criador na nova tabela privada.
 - **A proposta SQL não foi aplicada.** O ambiente de execução não tem Supabase CLI disponível e a conexão do projeto não confirmou acesso ao esquema nesta sessão. Não executar manualmente antes de conferir o projeto correto, as colunas/policies existentes e testar a migração.
 - A validação de CI foi configurada para executar também em pushes para `v65-admin-complete`; a nova execução ainda precisa ser observada.
+
+## Lixeira editorial — endurecimento em revisão (31/12/2026)
+
+- A tela limita a restauração ao Criador enquanto a proteção de autoria do servidor não estiver confirmada no banco conectado.
+- A proposta `sql/proposals/jornatec-restore-trash-owner-guard-v64.sql` restringe a leitura do nível 4 aos próprios itens e valida autoria com `IS DISTINCT FROM`, bloqueando também registros sem autor.
+- A proposta permanece **não aplicada**. A execução remota depende de conferir o schema e as policies reais do projeto Supabase; não presumir que o código no repositório já alterou o banco.
+- A expiração após 30 dias impede restauração, mas não comprova remoção física automática. A limpeza definitiva continua pendente de política e rotina segura de retenção.
+- Os testes de proteção foram alinhados à regra SQL e à policy de leitura. No commit `91289787d31c663b140959b0037227358ca6b6f7`, os workflows de push e pull request terminaram com sucesso.
+- A branch de trabalho continua separada de `main`; esta validação não publica alterações no site.
