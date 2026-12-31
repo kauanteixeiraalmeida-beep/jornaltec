@@ -4569,6 +4569,7 @@ async function jtaHandleAdminAction(target){
 
 async function jtaLoadDashboard(host){
  host.innerHTML='<div class="jta-grid"><article class="jta-card">Carregando indicadores reais do JornalTec…</article></div>';
+ try{
  const specs=[['documents','Publicações'],['events','Eventos'],['comments','Comentários'],['categories','Categorias'],['jornatec_editorial_queue','Fila editorial'],['jornatec_admin_audit','Auditoria']];
  let dashboardData;
  if(window.jtaAdminService){
@@ -4590,6 +4591,11 @@ async function jtaLoadDashboard(host){
  <div class="jta-grid" style="grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);align-items:start"><article class="jta-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>Fluxo editorial</h3><p>Quantidade real de itens por etapa da fila.</p></div>${status}</div><div class="jta-flow">${[['draft','Rascunhos'],['review','Em revisão'],['approved','Aprovados'],['scheduled','Horário registrado'],['published','Concluídos na fila'],['archived','Arquivados']].map(([k,l])=>`<div class="${k==='review'?'review':k==='published'?'published':''}"><b>${flow[k]}</b><small>${l}</small></div>`).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="jta-btn jta-primary" data-jta-page="approval">Abrir fila de aprovação →</button><button class="jta-btn" data-jta-page="schedule">Ver agendamentos</button><button class="jta-btn" data-jta-page="versions">Histórico de versões</button></div></article>
  <article class="jta-card"><h3>Integridade dos serviços</h3><p>Consultas de disponibilidade e acesso às tabelas.</p><div style="margin-top:12px">${healthItems.map(x=>`<div class="jta-health-row"><span class="jta-status ${x.ok?'':'warn'}">${x.ok?'✓':'!'}</span><div><b>${x.label}</b><small>${x.ok?`${x.count} registro(s) disponíveis`:`Falha: ${adminEscape(x.error)}`}</small></div></div>`).join('')}</div><button class="jta-btn" data-jta-page="health" style="margin-top:12px">Abrir diagnóstico completo →</button></article></div>
  <div class="jta-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px"><article class="jta-card"><h3>✍️ Produção editorial</h3><p>Revise matérias, acompanhe aprovações e organize a publicação do jornal.</p><button class="jta-btn" data-jta-page="published" style="margin-top:14px">Gerenciar publicações</button></article><article class="jta-card"><h3>👥 Pessoas e permissões</h3><p>Consulte os cargos e confira o que cada nível pode fazer no sistema.</p><button class="jta-btn" data-jta-page="users" style="margin-top:14px">Gerenciar equipe</button><button class="jta-btn" data-jta-page="matrix" style="margin:14px 0 0 6px">Ver permissões</button></article><article class="jta-card"><h3>🛡️ Proteção e histórico</h3><p>Consulte registros administrativos, versões e itens enviados à lixeira.</p><button class="jta-btn" data-jta-page="audit" style="margin-top:14px">Abrir auditoria</button><button class="jta-btn" data-jta-page="trash" style="margin:14px 0 0 6px">Abrir lixeira</button></article></div>`;
+ }catch(error){
+  const detail=adminEscape(error?.message||error||'Falha desconhecida');
+  host.innerHTML=`<article class="jta-card" role="alert"><h3>Não foi possível carregar o painel administrativo</h3><p>Uma consulta ou serviço falhou. As demais áreas do JornalTec continuam separadas; tente novamente após verificar a conexão e as permissões.</p><p style="font-size:12px;color:#a33">${detail}</p><button class="jta-btn jta-primary" type="button" data-jta-refresh>↻ Tentar carregar novamente</button></article>`;
+ }
+
 }
 async function jtaLoadPermissionMatrix(host){
  host.innerHTML='<article class="jta-card"><h3>Matriz de permissões</h3><p>Consultando as permissões efetivas da sua conta no Supabase…</p></article>';
