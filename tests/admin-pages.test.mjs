@@ -283,7 +283,9 @@ test("configurações públicas aplicam título e descrição sem inserir conte�
   assert.match(loader,/setMeta\('meta\[name="description"\]'/);
   assert.match(loader,/setMeta\('meta\[property="og:title"\]'/);
   assert.match(loader,/setMeta\('meta\[name="twitter:title"\]'/);
-  assert.match(loader,/adminEscape\(v\)/);
+  assert.match(loader,/chip\.textContent=v/);
+  assert.match(loader,/highlights\.replaceChildren\(\.\.\.chips\)/);
+  assert.doesNotMatch(loader,/highlights\.innerHTML\s*=/);
   assert.match(loader,/message\.textContent=data\.homepage_message/);
   assert.match(loader,/document\.documentElement\.dataset\.theme/);
   assert.doesNotMatch(loader,/message\.innerHTML\s*=/);
