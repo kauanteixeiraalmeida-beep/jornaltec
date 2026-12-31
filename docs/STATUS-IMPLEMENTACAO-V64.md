@@ -124,3 +124,10 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - Um teste inicialmente falhou por procurar a ação de envio dentro da função de listagem, embora o código implemente o envio em \`jtaSubmitInvite\`. O teste foi corrigido para verificar a função responsável, sem alterar o comportamento da aplicação.
 - No commit \`ccf755c9124a91d5bda2208cbabecb8ddbbcb839\`, os workflows de push e pull request terminaram com sucesso. A validação incluiu a checagem do JavaScript embutido, os contratos administrativos e a geração do build.
 - A Edge Function \`jornatec-admin-invites\` e a proposta de tabela de auditoria ainda precisam ser implantadas/aplicadas e verificadas no projeto Supabase correto. O sucesso do build não comprova implantação remota nem disponibilidade operacional dos convites.
+
+## Destaques públicos — renderização segura (31/12/2026)
+
+- Os destaques rápidos da página inicial agora são criados com elementos DOM e `textContent`, em vez de montar uma string HTML, mesmo com escape prévio.
+- A atualização substitui os chips existentes com `replaceChildren`, evitando acumular elementos ao recarregar as configurações.
+- O teste administrativo exige a criação segura dos elementos e impede o retorno de `innerHTML` nessa renderização.
+- Alteração registrada nos commits `a5e98c7` e `8866a44`; aguarda validação dos workflows de push e pull request.
