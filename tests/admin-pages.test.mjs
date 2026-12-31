@@ -240,3 +240,30 @@ test("listagem e alteração de cargos permanecem restritas ao Criador", () => {
   assert.doesNotMatch(page,/input[^>]+name=["']email["']/i);
   assert.doesNotMatch(page,/name=["']password["']/i);
 });
+
+
+test("tela de convites exige Criador e não oferece nível Criador no formulário", () => {
+  const start=html.indexOf("async function jtaLoadInvites(host)");
+  const end=html.indexOf("async function jtaSubmitRoleChange(form)",start);
+  assert.ok(start>=0 && end>start,"A tela de convites deve existir.");
+  const page=html.slice(start,end);
+  assert.match(page,/if\(level!==0\)/);
+  assert.match(page,/jornatec-admin-invites/);
+  assert.match(page,/action:'list'/);
+  assert.match(page,/data-jta-invite-form/);
+  assert.match(page,/action:'invite'/);
+  assert.match(page,/value="5">5 · Leitor/);
+  assert.doesNotMatch(page,/option[^>]+value="0"/);
+  assert.match(page,/Conta Criador protegida/);
+  assert.match(page,/data-jta-invites-refresh/);
+});
+
+test("tela de convites distingue último acesso de sessões ativas", () => {
+  const start=html.indexOf("async function jtaLoadSessions(host)");
+  const end=html.indexOf("async function jtaLoadInvites(host)",start);
+  assert.ok(start>=0 && end>start,"A tela de acessos deve existir.");
+  const page=html.slice(start,end);
+  assert.match(page,/last_sign_in_at/);
+  assert.match(page,/Não representa uma lista de sessões ativas/);
+  assert.match(page,/encerramento remoto de sessões/);
+});
