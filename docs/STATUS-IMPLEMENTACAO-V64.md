@@ -108,3 +108,10 @@ Validação adicional V65: as verificações de proteção da interface foram at
 - A interface identifica contas de nível 0 como **Conta Criador protegida** e não apresenta controles de alteração para elas. A proteção também permanece validada no servidor, tanto pelo cadastro de Criador quanto pelo nível existente.
 - Os testes automatizados cobrem a paginação por cursor e a ausência do formulário de alteração para o Criador.
 - A validação dos commits d7e2d86 e 7e4be07 terminou com sucesso nos workflows de push e pull request. A branch de desenvolvimento permanece separada de main; a função Edge ainda precisa ser implantada e testada no projeto Supabase correto antes de considerar a gestão de cargos disponível em produção.
+
+
+## Auditoria de cargos — privilégios explícitos (31/12/2026)
+
+- A proposta da tabela `jornatec_role_audit` agora concede explicitamente `INSERT` à role `service_role`, usada pela Edge Function, e concede `USAGE`/`SELECT` na sequência de identidade descoberta por `pg_get_serial_sequence`.
+- A leitura continua limitada a usuários autenticados que passam por `jornatec_is_creator()`; `anon` e `authenticated` não recebem permissões de escrita.
+- Foi adicionado teste automatizado para os privilégios de tabela e sequência. A proposta SQL continua **não aplicada** e deve ser revisada no projeto Supabase correto antes de execução.
