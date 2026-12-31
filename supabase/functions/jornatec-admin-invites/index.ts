@@ -25,16 +25,20 @@ async function listAllAuthUsers(admin: ReturnType<typeof createClient>) {
 async function listAllUserRoles(admin: ReturnType<typeof createClient>) {
   const roles: any[] = [];
   const perPage = 1000;
+  let cursor: string | null = null;
   for (let page = 0; page < 100; page++) {
-    const from = page * perPage;
-    const { data, error } = await admin
+    let query = admin
       .from("jornatec_user_roles")
       .select("user_id,level,role_name")
-      .range(from, from + perPage - 1);
+      .order("user_id", { ascending: true })
+      .limit(perPage);
+    if (cursor) query = query.gt("user_id", cursor);
+    const { data, error } = await query;
     if (error) throw error;
     const batch = data || [];
     roles.push(...batch);
     if (batch.length < perPage) return roles;
+    cursor = batch[batch.length - 1].user_id;
   }
   throw new Error("A listagem ultrapassou o limite de segurança de 100 mil cargos; refine a consulta antes de continuar.");
 }
