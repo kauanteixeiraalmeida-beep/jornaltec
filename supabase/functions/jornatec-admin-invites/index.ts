@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
     const userClient=createClient(url,anon,{global:{headers:{Authorization:`Bearer ${token}`}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data:userData,error:userError}=await userClient.auth.getUser(token);if(userError||!userData.user)return reply(401,{error:"Sessão inválida ou expirada."});
     const {data:isCreator,error:creatorError}=await userClient.rpc("jornatec_is_creator");if(creatorError)throw creatorError;if(isCreator!==true)return reply(403,{error:"Somente a conta Criador pode gerenciar convites."});
-    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});const body=await req.json().catch(()=>({}));const action=String(body.action||"list");
+    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});let body:Record<string,unknown>;try{const parsed=await req.json();if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return reply(400,{error:"O corpo da solicitação deve ser um objeto JSON."});body=parsed as Record<string,unknown>;}catch{return reply(400,{error:"Corpo JSON inválido."});}const action=String(body.action||"list");
     if(action==="list"){
       const [authUsers,{data:roles,error:rolesError}]=await Promise.all([listAllAuthUsers(admin),admin.from("jornatec_user_roles").select("user_id,level,role_name")]);
       if(rolesError)throw rolesError;const roleMap=new Map((roles||[]).map((r:any)=>[r.user_id,r]));
